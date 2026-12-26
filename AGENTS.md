@@ -80,7 +80,7 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 ### TD-002: C/C++ Standard & Compiler Flags Baseline
 - **Status:** `Accepted`
 - **Context:** Modern GCC/Clang default to C17/C23 and C++17+, which reject legacy K&R-style prototypes, implicit `int`, `register` keywords, and old C++ template/friend rules.
-- **Decision:** Use GCC 14 as the bring-up compiler and defer Clang validation. Start with `-std=gnu89` for C, `-std=gnu++98` for C++, and `-O0 -g`. Add `-fcommon`, `-fno-strict-aliasing`, and `-fpermissive` as needed for legacy code, plus narrow warning suppressions tracked per subsystem. Do not add global suppressions without recording their rationale here.
+- **Decision:** Use GCC 14 as the bring-up compiler and defer Clang validation. Use `-std=gnu89` for C, `-std=gnu++98` for C++, and `-O0 -g`, with `-fcommon` and `-fno-strict-aliasing` retained as baseline flags. `-fpermissive` was removed after fixing the two non-conforming constructs it masked; do not reintroduce global warning suppressions without recording their rationale here.
 
 ### TD-003: Toolkit / Display Target (`gtk` vs. `xlib`)
 - **Status:** `Accepted`

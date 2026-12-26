@@ -4,7 +4,7 @@ mk_add_options MOZ_MAKE_FLAGS="-j8"
 # Legacy language modes and conservative bring-up flags (TD-002).
 # _DEFAULT_SOURCE avoids glibc #warning output that breaks old configure probes.
 export CFLAGS="-std=gnu89 -D_DEFAULT_SOURCE -Wno-implicit-int -fcommon -fno-strict-aliasing -O0 -g"
-export CXXFLAGS="-std=gnu++98 -D_DEFAULT_SOURCE -fcommon -fno-strict-aliasing -fpermissive -O0 -g"
+export CXXFLAGS="-std=gnu++98 -D_DEFAULT_SOURCE -fcommon -fno-strict-aliasing -O0 -g"
 
 # Debian installs libIDL 0.8's config tool under the libIDL 2.x name.
 export LIBIDL_CONFIG=/usr/bin/libIDL-config-2
