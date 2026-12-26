@@ -2765,6 +2765,9 @@ nsresult nsGlobalHistory::ExpireEntries(PRBool notify)
 nsresult
 nsGlobalHistory::CloseDB()
 {
+  if (!mStore)
+    return NS_OK;
+
   mdb_err err;
 
   ExpireEntries(PR_FALSE /* don't notify */);

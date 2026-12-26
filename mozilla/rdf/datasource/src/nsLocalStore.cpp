@@ -342,9 +342,8 @@ NS_IMETHODIMP
 LocalStoreImpl::Flush()
 {
 	nsCOMPtr<nsIRDFRemoteDataSource> remote = do_QueryInterface(mInner);
-    NS_ASSERTION(remote != nsnull, "not an nsIRDFRemoteDataSource");
-	if (! remote)
-        return NS_ERROR_UNEXPECTED;
+    if (! remote)
+        return NS_OK;
 
     return remote->Flush();
 }
