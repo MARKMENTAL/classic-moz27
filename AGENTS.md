@@ -103,7 +103,7 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 - [x] **Phase 1 — Core Foundations:** `nsprpub/` and `js/src/` build with GCC 14; NSPR core tests and a standalone SpiderMonkey smoke suite pass. Clang validation remains deferred under TD-002.
 - [x] **Phase 2 — XPCOM & `xptcall`:** `xpcom` builds on x86_64. `TestXPTCInvoke`, the low-level `TestXPTCStub` dispatch test, and an XPConnect/xpcshell native-to-JS stub smoke test pass.
 - [x] **Phase 3 — Graphics & Widget Layer:** `gfx`, `gfx2`, and GTK2 `widget` build; a synthetic `nsIWidget` toplevel window becomes visible and paints through the X11/GTK2 path. Xft/FreeType remain disabled per `.mozconfig`.
-- [ ] **Phase 4 — Full Suite Link & First Boot:** Link `xpfe/bootstrap/mozilla-bin` (rebranded `classicmoz27`), launch UI, load a local HTML 3.2/4.0 page.
+- [x] **Phase 4 — Full Suite Link & First Boot:** `classicmoz27` and `classicmoz27-bin` link, the app runs with ClassicMoz27 branding and `.classicmoz27` profile dir, and local HTML 4.01 plus plain HTTP smoke pages load and render in a GTK2 window.
 - [ ] **Phase 5 — Hardening & Modernization:** Fix runtime crashes, clean up `-fpermissive` hacks where practical, and evaluate modern HTTP/HTTPS support.
 
 ---
