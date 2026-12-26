@@ -829,8 +829,9 @@ static nsresult DoOnShutdown()
   // has already been shutdown by the time the clipboard is shut down.
   {
     // scoping this in a block to force release
-    nsCOMPtr<nsIClipboard> clipService(do_GetService("@mozilla.org/widget/clipboard;1", &rv));
-    if (NS_SUCCEEDED(rv))
+    nsresult clipRv;
+    nsCOMPtr<nsIClipboard> clipService(do_GetService("@mozilla.org/widget/clipboard;1", &clipRv));
+    if (NS_SUCCEEDED(clipRv))
       clipService->ForceDataToClipboard(nsIClipboard::kGlobalClipboard);
   }
 
