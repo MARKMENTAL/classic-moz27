@@ -100,7 +100,7 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 
 ## 6. Phased Bring-Up Milestones
 - [x] **Phase 0 — Repo & Baseline:** Source imported, `.mozconfig` created, and GCC 14.2 + local Autoconf 2.13 documented. Configure probe completes; NSPR misidentifies `CPU_ARCH=x86` on x86_64 and is the first Phase 1 fix.
-- [ ] **Phase 1 — Core Foundations:** Get `nsprpub/` and `js/src/` compiling cleanly with modern GCC/Clang.
+- [x] **Phase 1 — Core Foundations:** `nsprpub/` and `js/src/` build with GCC 14; NSPR core tests and a standalone SpiderMonkey smoke suite pass. Clang validation remains deferred under TD-002.
 - [ ] **Phase 2 — XPCOM & `xptcall`:** Resolve `xpcom/` build and ABI stubs for the chosen architecture (TD-001).
 - [ ] **Phase 3 — Graphics & Widget Layer:** Get `gfx/` and `widget/` compiling and opening a window on X11/XWayland.
 - [ ] **Phase 4 — Full Suite Link & First Boot:** Link `xpfe/bootstrap/mozilla-bin` (rebranded `classicmoz27`), launch UI, load a local HTML 3.2/4.0 page.
