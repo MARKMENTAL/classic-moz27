@@ -1,0 +1,121 @@
+# AGENTS.md — ClassicMoz27
+
+## 1. Project Overview & Mission
+**ClassicMoz27** is a modern Linux port and build of the **Mozilla 1.0 (2002)** source tree (`mozilla-source-1.0.tar.*`). The goal is to compile and run the classic Gecko/XPCOM browser suite on modern x86_64 Linux using modern GCC or Clang, preserving the original architecture and UI while patching only what is strictly necessary for modern compilers, C/C++ standards, glibc, and Linux display/system libraries.
+
+### Non-Goals
+- Do NOT rewrite core Gecko, XPCOM, or SpiderMonkey into modern Rust/C++20 idioms.
+- Do NOT replace the classic UI (XUL/Classic theme) with modern frameworks.
+- Do NOT pull in heavy modern dependencies (e.g., Chromium/Blink, full Node toolchains, Snap/Flatpak wrappers).
+
+---
+
+## 2. Coding & Workflow Contract (For AI Agents & Humans)
+
+### Development Workflow
+- **70% Plan / 30% Build:** Before editing any `.c`, `.cpp`, `.h`, or build file, propose the exact root cause and minimal patch plan. Wait for human approval on cross-cutting changes (e.g., global compiler flags, NSPR/XPCOM ABI changes).
+- **Atomic, Ticketed Edits:** One build error, warning class, or subsystem fix per change. Never bundle unrelated refactors.
+- **Manual Diff Auditing:** All AI-generated diffs must be concise and easy to audit line-by-line in a terminal.
+
+### Formatting & Style (C / C++ / Perl)
+- When writing *new* helper code, shims, or scripts:
+  - Opening curly braces `{` go on the **same line** for functions and control statements.
+  - `else` keywords go on a **new line** (no K&R attached `} else {`, no Allman/GNU new-line opening braces).
+- When *patching* existing Mozilla 1.0 code:
+  - Match the surrounding file's indentation and comment style to keep diffs minimal.
+
+### Build & Patch Hygiene
+- Prefer minimal `#ifdef` guards or targeted compiler flags (`-std=gnu89`, `-std=gnu++98`, `-fpermissive`, etc.) over sweeping source rewrites when isolating legacy syntax.
+- Never silently disable errors globally without documenting the exact flag and rationale in **Section 5 (Technical Decision Archive)**.
+
+---
+
+## 3. Target Environment & Toolchain
+- **OS:** Modern Linux (x86_64; tested on Debian 13 / Trixie and Gentoo-like environments)
+- **Compilers:** Modern GCC (13+/14+) or Clang (17+/18+)
+- **Build System:** Legacy GNU Autotools (`autoconf 2.13` era) + GNU Make + Perl 5
+- **Key Library Hurdles to Track:**
+  - `glibc` modern headers (removed/deprecated functions, stricter prototypes)
+  - `GTK+ 1.2` / `GDK` / `Xlib` / `Motif` (depending on toolkit target: GTK1 shim, Qt/X11, or GTK2/X11 port)
+  - `libpng` / `libjpeg` / `zlib` (in-tree vs. system)
+  - `NSS` / `NSPR` (modern OpenSSL/mbedTLS vs. patching legacy NSS/NSPR for modern Linux)
+
+---
+
+## 4. Code Map (Mozilla 1.0 Source Tree)
+
+| Directory | Subsystem | Notes for ClassicMoz27 |
+| :--- | :--- | :--- |
+| `build/` | Build system & makefiles | `autoconf`, `config/rules.mk`, `.mozconfig` integration, compiler flag injection. |
+| `nsprpub/` | Netscape Portable Runtime (NSPR) | Threads, sockets, timers, I/O abstraction. **First major compile milestone** (get standalone NSPR compiling on modern Linux first). |
+| `xpcom/` | Cross-Platform Component Object Model | Core runtime, `nsCOMPtr`, reference counting, `xptcall` (architecture-specific assembly/ABI thunks for x86_64!). |
+| `js/src/` | SpiderMonkey (JavaScript Engine) | Mostly self-contained C. Good early smoke-test target. Watch out for strict aliasing and 64-bit pointer truncation. |
+| `security/nss/` | Network Security Services | TLS/crypto stack. Decide early whether to compile legacy NSS or stub/modernize TLS (see TD-004). |
+| `netwerk/` | Necko (Networking) | HTTP/1.1, FTP, DNS, cache, socket transport. |
+| `gfx/` | Graphics abstraction | Platform drawing (`src/gtk/`, `src/xlib/`). Key target for X11/Wayland (XWayland) compatibility. |
+| `widget/` | Native OS UI widgets | Event loops, windows, menus, clipboard (`src/gtk/`, `src/xlib/`). |
+| `layout/` | Gecko Layout Engine | HTML/CSS reflow, frames, rendering. Heavy C++ template/legacy syntax surface area. |
+| `content/` | DOM & Content Model | HTML/XML/XUL content nodes. |
+| `uriloader/` | URI Loading & DocShell | Navigation lifecycle. |
+| `xpfe/` | Cross-Platform Front End | Browser chrome, XUL apps, Navigator UI, `xpfe/bootstrap/` (`nsAppRunner.cpp`). |
+| `modules/` | Bundled third-party libs | `libimg/`, `libpr0n/`, `zlib/`, `libpng/`, `jpeg/`, `plugin/`. |
+
+### Critical Architecture Bottleneck: `xpcom/reflect/xptcall/`
+Mozilla 1.0 predates mainstream x86_64 Linux. `xpcom/reflect/xptcall/src/md/unix/` contains assembly stubs (`xptcinvoke` / `xptcstubs`) primarily for x86 (i386), PPC, Alpha, etc. Porting or backporting **x86_64 SysV ABI** `xptcall` stubs (or initially targeting 32-bit `-m32` multilib if desired) is one of the highest-impact decisions in this project.
+
+---
+
+## 5. Technical Decision Archive
+
+Log all architectural and build decisions here using the format: `TD-XXX — Title (Status: Proposed | Accepted | Superseded)`.
+
+### TD-001: Target Architecture Strategy (x86_64 vs. x86 `-m32`)
+- **Status:** `Proposed`
+- **Context:** Mozilla 1.0 has extensive 32-bit assumptions (pointer-to-`int` casts, `long` vs `PRInt32`, and missing x86_64 `xptcall` assembly stubs).
+- **Options:**
+  1. **Option A (Native x86_64):** Port `xptcall` for x86_64 SysV ABI and audit 64-bit pointer truncation across `xpcom/`, `js/src/`, and `layout/`.
+  2. **Option B (32-bit `-m32` milestone first):** Compile with `-m32` against multilib headers to validate modern GCC/Clang + glibc compatibility first, then migrate to x86_64.
+- **Decision:** Pending human sign-off.
+
+### TD-002: C/C++ Standard & Compiler Flags Baseline
+- **Status:** `Proposed`
+- **Context:** Modern GCC/Clang default to C17/C23 and C++17+, which reject legacy K&R-style prototypes, implicit `int`, `register` keywords, and old C++ template/friend rules.
+- **Baseline Plan:**
+  - Start with `-std=gnu89` (or `gnu99` where needed) for C and `-std=gnu++98` for C++.
+  - Allow targeted warning suppressions (`-Wno-deprecated-declarations`, `-Wno-register`, `-fpermissive`) only during initial bring-up, tracked per-module.
+- **Decision:** Pending first configure/build run.
+
+### TD-003: Toolkit / Display Target (`gtk` vs. `xlib`)
+- **Status:** `Proposed`
+- **Context:** Mozilla 1.0 defaults to GTK+ 1.2 (which is long removed from most modern distros), though it also has a legacy `xlib` toolkit backend (`--enable-toolkit=xlib`).
+- **Decision:** Evaluate building against a vendored/minimal GTK+ 1.2 or porting/fixing `gfx/src/xlib` + `widget/src/xlib` for modern X11/XWayland.
+
+### TD-004: TLS / NSS Strategy
+- **Status:** `Proposed`
+- **Context:** Mozilla 1.0's bundled NSS only speaks SSLv3 / TLS 1.0, which will fail against modern HTTPS servers.
+- **Decision:** Initial milestone is compiling with `--disable-crypto` or legacy NSS strictly for HTTP/local HTML verification; modern TLS 1.2/1.3 (via external proxy or NSS/mbedTLS shim) deferred to Phase 3.
+
+### TD-005: Brand & Binary Naming (`ClassicMoz27`)
+- **Status:** `Accepted`
+- **Decision:** Output binaries, profile directories (e.g., `~/.classicmoz27`), and window titles/user-agent strings will be branded as `ClassicMoz27`.
+
+---
+
+## 6. Phased Bring-Up Milestones
+- [ ] **Phase 0 — Repo & Baseline:** Extract source, configure `.mozconfig`, document exact GCC/Clang versions and `autoconf` strategy.
+- [ ] **Phase 1 — Core Foundations:** Get `nsprpub/` and `js/src/` compiling cleanly with modern GCC/Clang.
+- [ ] **Phase 2 — XPCOM & `xptcall`:** Resolve `xpcom/` build and ABI stubs for the chosen architecture (TD-001).
+- [ ] **Phase 3 — Graphics & Widget Layer:** Get `gfx/` and `widget/` compiling and opening a window on X11/XWayland.
+- [ ] **Phase 4 — Full Suite Link & First Boot:** Link `xpfe/bootstrap/mozilla-bin` (rebranded `classicmoz27`), launch UI, load a local HTML 3.2/4.0 page.
+- [ ] **Phase 5 — Hardening & Modernization:** Fix runtime crashes, clean up `-fpermissive` hacks where practical, and evaluate modern HTTP/HTTPS support.
+
+---
+
+## 7. Build & Quick Commands (To Be Populated)
+```bash
+# Example placeholder — update once .mozconfig is finalized
+# export MOZCONFIG=$PWD/.mozconfig
+# ./configure
+# make -j$(nproc)
+```
+
