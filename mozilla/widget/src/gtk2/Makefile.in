@@ -33,7 +33,9 @@ MODULE_NAME	= nsWidgetGtk2Module
 REQUIRES	= xpcom \
 		  string \
 		  gfx \
-		  dom
+		  dom \
+		  uconv \
+		  $(NULL)
 
 CSRCS		= \
 		mozcontainer.c \
@@ -51,6 +53,7 @@ CPPSRCS		= \
 		nsCommonWidget.cpp \
 		nsLookAndFeel.cpp \
 		nsGtkKeyUtils.cpp \
+		nsClipboard.cpp \
 		$(NULL)
 
 SHARED_LIBRARY_LIBS = $(DIST)/lib/libxpwidgets_s.a

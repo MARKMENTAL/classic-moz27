@@ -40,6 +40,10 @@
 #include "nsLookAndFeel.h"
 #include "nsWindow.h"
 #include "nsScrollbar.h"
+#include "nsTransferable.h"
+#include "nsClipboard.h"
+#include "nsClipboardHelper.h"
+#include "nsHTMLFormatConverter.h"
 #ifdef IBMBIDI
 #include "nsBidiKeyboard.h"
 #endif
@@ -49,6 +53,10 @@ NS_GENERIC_FACTORY_CONSTRUCTOR(nsChildWindow)
 NS_GENERIC_FACTORY_CONSTRUCTOR(nsAppShell)
 NS_GENERIC_FACTORY_CONSTRUCTOR(nsLookAndFeel)
 NS_GENERIC_FACTORY_CONSTRUCTOR(nsBidiKeyboard)
+NS_GENERIC_FACTORY_CONSTRUCTOR(nsTransferable)
+NS_GENERIC_FACTORY_CONSTRUCTOR_INIT(nsClipboard, Init)
+NS_GENERIC_FACTORY_CONSTRUCTOR(nsClipboardHelper)
+NS_GENERIC_FACTORY_CONSTRUCTOR(nsHTMLFormatConverter)
 
 static
 nsresult nsHorizScrollbarConstructor (nsISupports *aOuter,
@@ -134,6 +142,22 @@ static const nsModuleComponentInfo components[] =
     NS_VERTSCROLLBAR_CID,
     "@mozilla.org/widgets/vertscroll/gtk;1",
     nsVertScrollbarConstructor },
+  { "Transferable",
+    NS_TRANSFERABLE_CID,
+    "@mozilla.org/widget/transferable;1",
+    nsTransferableConstructor },
+  { "Gtk2 Clipboard",
+    NS_CLIPBOARD_CID,
+    "@mozilla.org/widget/clipboard;1",
+    nsClipboardConstructor },
+  { "Clipboard Helper",
+    NS_CLIPBOARDHELPER_CID,
+    "@mozilla.org/widget/clipboardhelper;1",
+    nsClipboardHelperConstructor },
+  { "HTML Format Converter",
+    NS_HTMLFORMATCONVERTER_CID,
+    "@mozilla.org/widget/htmlformatconverter/gtk;1",
+    nsHTMLFormatConverterConstructor },
 #ifdef IBMBIDI
   { "Gtk2 Bidi Keyboard",
     NS_BIDIKEYBOARD_CID,
