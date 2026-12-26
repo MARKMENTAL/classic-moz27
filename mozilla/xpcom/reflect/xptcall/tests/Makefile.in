@@ -27,11 +27,11 @@ VPATH		= @srcdir@
 include $(DEPTH)/config/autoconf.mk
 
 MODULE		= TestXPTC
-SIMPLE_PROGRAMS	= TestXPTCInvoke$(BIN_SUFFIX)
+SIMPLE_PROGRAMS	= TestXPTCInvoke$(BIN_SUFFIX) TestXPTCStub$(BIN_SUFFIX)
 REQUIRES	= xpcom \
 		  $(NULL)
 
-CPPSRCS		= TestXPTCInvoke.cpp
+CPPSRCS		= TestXPTCInvoke.cpp TestXPTCStub.cpp
 
 LIBS		= \
 		$(XPCOM_LIBS) \
