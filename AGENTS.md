@@ -70,30 +70,27 @@ Mozilla 1.0 predates mainstream x86_64 Linux. `xpcom/reflect/xptcall/src/md/unix
 Log all architectural and build decisions here using the format: `TD-XXX — Title (Status: Proposed | Accepted | Superseded)`.
 
 ### TD-001: Target Architecture Strategy (x86_64 vs. x86 `-m32`)
-- **Status:** `Proposed`
+- **Status:** `Accepted`
 - **Context:** Mozilla 1.0 has extensive 32-bit assumptions (pointer-to-`int` casts, `long` vs `PRInt32`, and missing x86_64 `xptcall` assembly stubs).
 - **Options:**
   1. **Option A (Native x86_64):** Port `xptcall` for x86_64 SysV ABI and audit 64-bit pointer truncation across `xpcom/`, `js/src/`, and `layout/`.
   2. **Option B (32-bit `-m32` milestone first):** Compile with `-m32` against multilib headers to validate modern GCC/Clang + glibc compatibility first, then migrate to x86_64.
-- **Decision:** Pending human sign-off.
+- **Decision:** Option A. Native x86_64 Linux is the bring-up target; `-m32` will not be used as an intermediate milestone.
 
 ### TD-002: C/C++ Standard & Compiler Flags Baseline
-- **Status:** `Proposed`
+- **Status:** `Accepted`
 - **Context:** Modern GCC/Clang default to C17/C23 and C++17+, which reject legacy K&R-style prototypes, implicit `int`, `register` keywords, and old C++ template/friend rules.
-- **Baseline Plan:**
-  - Start with `-std=gnu89` (or `gnu99` where needed) for C and `-std=gnu++98` for C++.
-  - Allow targeted warning suppressions (`-Wno-deprecated-declarations`, `-Wno-register`, `-fpermissive`) only during initial bring-up, tracked per-module.
-- **Decision:** Pending first configure/build run.
+- **Decision:** Use GCC 14 as the bring-up compiler and defer Clang validation. Start with `-std=gnu89` for C, `-std=gnu++98` for C++, and `-O0 -g`. Add `-fcommon`, `-fno-strict-aliasing`, and `-fpermissive` as needed for legacy code, plus narrow warning suppressions tracked per subsystem. Do not add global suppressions without recording their rationale here.
 
 ### TD-003: Toolkit / Display Target (`gtk` vs. `xlib`)
-- **Status:** `Proposed`
+- **Status:** `Accepted`
 - **Context:** Mozilla 1.0 defaults to GTK+ 1.2 (which is long removed from most modern distros), though it also has a legacy `xlib` toolkit backend (`--enable-toolkit=xlib`).
-- **Decision:** Evaluate building against a vendored/minimal GTK+ 1.2 or porting/fixing `gfx/src/xlib` + `widget/src/xlib` for modern X11/XWayland.
+- **Decision:** Use `--enable-default-toolkit=gtk2` with Debian's GTK 2.24 development packages. GTK 1.2 is not a bring-up target; the Xlib backend remains a fallback only.
 
 ### TD-004: TLS / NSS Strategy
-- **Status:** `Proposed`
+- **Status:** `Accepted`
 - **Context:** Mozilla 1.0's bundled NSS only speaks SSLv3 / TLS 1.0, which will fail against modern HTTPS servers.
-- **Decision:** Initial milestone is compiling with `--disable-crypto` or legacy NSS strictly for HTTP/local HTML verification; modern TLS 1.2/1.3 (via external proxy or NSS/mbedTLS shim) deferred to Phase 3.
+- **Decision:** Disable crypto/PSM and omit Java support during bring-up. Initial verification targets local files and plain HTTP only. Modern TLS 1.2/1.3 (via external proxy or NSS/mbedTLS shim) is deferred to Phase 5+.
 
 ### TD-005: Brand & Binary Naming (`ClassicMoz27`)
 - **Status:** `Accepted`
@@ -102,7 +99,7 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 ---
 
 ## 6. Phased Bring-Up Milestones
-- [ ] **Phase 0 — Repo & Baseline:** Extract source, configure `.mozconfig`, document exact GCC/Clang versions and `autoconf` strategy.
+- [x] **Phase 0 — Repo & Baseline:** Source imported, `.mozconfig` created, and GCC 14.2 + local Autoconf 2.13 documented. Configure probe completes; NSPR misidentifies `CPU_ARCH=x86` on x86_64 and is the first Phase 1 fix.
 - [ ] **Phase 1 — Core Foundations:** Get `nsprpub/` and `js/src/` compiling cleanly with modern GCC/Clang.
 - [ ] **Phase 2 — XPCOM & `xptcall`:** Resolve `xpcom/` build and ABI stubs for the chosen architecture (TD-001).
 - [ ] **Phase 3 — Graphics & Widget Layer:** Get `gfx/` and `widget/` compiling and opening a window on X11/XWayland.
@@ -111,11 +108,21 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 
 ---
 
-## 7. Build & Quick Commands (To Be Populated)
+## 7. Build & Quick Commands
+
+Verified bring-up toolchain: GCC/G++ 14.2.0 on Debian 13 x86_64. Clang 19 is present but not used during bring-up. Autoconf 2.13 is installed under the ignored `.tools/autoconf-2.13/` directory; use its `bin/autoconf` (not system Autoconf 2.72) when regenerating `configure` from `configure.in`.
+
 ```bash
-# Example placeholder — update once .mozconfig is finalized
-# export MOZCONFIG=$PWD/.mozconfig
-# ./configure
-# make -j$(nproc)
+# Out-of-tree configure and build (from repository root)
+mkdir -p obj-x86_64
+cd obj-x86_64
+MOZCONFIG="$PWD/../.mozconfig" ../mozilla/configure
+make -j8
+```
+
+```bash
+# Regenerate the top-level configure script after editing mozilla/configure.in
+cd mozilla
+../.tools/autoconf-2.13/bin/autoconf
 ```
 

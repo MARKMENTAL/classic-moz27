@@ -1,0 +1,27 @@
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/../obj-x86_64
+mk_add_options MOZ_MAKE_FLAGS="-j8"
+
+# Legacy language modes and conservative bring-up flags (TD-002).
+# _DEFAULT_SOURCE avoids glibc #warning output that breaks old configure probes.
+export CFLAGS="-std=gnu89 -D_DEFAULT_SOURCE -Wno-implicit-int -fcommon -fno-strict-aliasing -O0 -g"
+export CXXFLAGS="-std=gnu++98 -D_DEFAULT_SOURCE -fcommon -fno-strict-aliasing -fpermissive -O0 -g"
+
+# Debian installs libIDL 0.8's config tool under the libIDL 2.x name.
+export LIBIDL_CONFIG=/usr/bin/libIDL-config-2
+
+# Toolkit and display target (TD-003).
+ac_add_options --enable-default-toolkit=gtk2
+
+# Defer crypto and Java; target local files and plain HTTP (TD-004).
+ac_add_options --disable-crypto
+
+# Narrow the initial build to the browser bring-up surface.
+ac_add_options --disable-mailnews
+ac_add_options --disable-ldap
+ac_add_options --disable-accessibility
+ac_add_options --disable-xprint
+ac_add_options --disable-jsd
+ac_add_options --disable-tests
+ac_add_options --disable-freetype2
+ac_add_options --disable-xft
+ac_add_options --enable-extensions=none

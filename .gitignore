@@ -1,0 +1,5 @@
+# Local build tooling
+/.tools/
+
+# Out-of-tree build directories
+/obj-*/
