@@ -945,6 +945,8 @@ main(int argc, char **argv)
     xpc = nsnull;   // force nsCOMPtr to Release the service
     secman = nsnull;
     rtsvc = nsnull;
+    registrar = nsnull;
+    servMan = nsnull;
 
     rv = NS_ShutdownXPCOM( NULL );
     NS_ASSERTION(NS_SUCCEEDED(rv), "NS_ShutdownXPCOM failed");
