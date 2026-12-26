@@ -102,7 +102,7 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 - [x] **Phase 0 — Repo & Baseline:** Source imported, `.mozconfig` created, and GCC 14.2 + local Autoconf 2.13 documented. Configure probe completes; NSPR misidentifies `CPU_ARCH=x86` on x86_64 and is the first Phase 1 fix.
 - [x] **Phase 1 — Core Foundations:** `nsprpub/` and `js/src/` build with GCC 14; NSPR core tests and a standalone SpiderMonkey smoke suite pass. Clang validation remains deferred under TD-002.
 - [x] **Phase 2 — XPCOM & `xptcall`:** `xpcom` builds on x86_64. `TestXPTCInvoke`, the low-level `TestXPTCStub` dispatch test, and an XPConnect/xpcshell native-to-JS stub smoke test pass.
-- [ ] **Phase 3 — Graphics & Widget Layer:** Get `gfx/` and `widget/` compiling and opening a window on X11/XWayland.
+- [x] **Phase 3 — Graphics & Widget Layer:** `gfx`, `gfx2`, and GTK2 `widget` build; a synthetic `nsIWidget` toplevel window becomes visible and paints through the X11/GTK2 path. Xft/FreeType remain disabled per `.mozconfig`.
 - [ ] **Phase 4 — Full Suite Link & First Boot:** Link `xpfe/bootstrap/mozilla-bin` (rebranded `classicmoz27`), launch UI, load a local HTML 3.2/4.0 page.
 - [ ] **Phase 5 — Hardening & Modernization:** Fix runtime crashes, clean up `-fpermissive` hacks where practical, and evaluate modern HTTP/HTTPS support.
 
