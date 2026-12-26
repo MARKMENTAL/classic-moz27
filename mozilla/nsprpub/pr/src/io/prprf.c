@@ -51,7 +51,9 @@
 ** Note: on some platforms va_list is defined as an array,
 ** and requires array notation.
 */
-#if (defined(LINUX) && defined(__powerpc__)) || defined(WIN16) || \
+#if (defined(__x86_64__) || defined(__amd64__)) && defined(__GNUC__)
+#define VARARGS_ASSIGN(foo, bar) __va_copy(foo, bar)
+#elif (defined(LINUX) && defined(__powerpc__)) || defined(WIN16) || \
     defined(QNX) || \
     (defined(__NetBSD__) && defined(__powerpc__) && \
     __NetBSD_Version__ < 105000000)
@@ -764,7 +766,7 @@ static int dosprintf(SprintfState *ss, const char *fmt, va_list ap)
 		return -1;
 	    }
 
-	    ap = nas[i-1].ap;
+	    VARARGS_ASSIGN(ap, nas[i-1].ap);
 	    dolPt = fmt;
 	    c = *fmt++;
 	}

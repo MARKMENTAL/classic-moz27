@@ -437,6 +437,39 @@ static void TestS(void)
     }
 }
 
+static void TestNumbered(void)
+{
+    char buf[200];
+    char *s;
+
+    PR_snprintf(buf, sizeof(buf), "%2$s %1$s %2$s", "first", "second");
+    if (strcmp(buf, "second first second") != 0) {
+	fprintf(stderr, "numbered string format gave '%s'\n", buf);
+	exit(-1);
+    }
+
+    PR_snprintf(buf, sizeof(buf), "%3$d %1$d %2$d %3$d", 11, 22, 33);
+    if (strcmp(buf, "33 11 22 33") != 0) {
+	fprintf(stderr, "numbered integer format gave '%s'\n", buf);
+	exit(-1);
+    }
+
+    PR_snprintf(buf, sizeof(buf), "%2$s:%1$d:%2$s", 7, "x");
+    if (strcmp(buf, "x:7:x") != 0) {
+	fprintf(stderr, "mixed numbered format gave '%s'\n", buf);
+	exit(-1);
+    }
+
+    s = PR_smprintf("%2$s %1$s %2$s", "first", "second");
+    if (s == NULL || strcmp(s, "second first second") != 0) {
+	fprintf(stderr, "PR_smprintf numbered format gave '%s'\n",
+		s ? s : "(null)");
+	PR_smprintf_free(s);
+	exit(-1);
+    }
+    PR_smprintf_free(s);
+}
+
 /************************************************************************/
 
 int main(int argc, char **argv)
@@ -446,6 +479,7 @@ int main(int argc, char **argv)
     TestL();
     TestLL();
     TestS();
+    TestNumbered();
     printf("PASS\n");
     return 0;
 }
