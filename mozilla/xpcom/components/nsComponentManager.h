@@ -255,7 +255,7 @@ protected:
  * Permission for the $HOME/.mozilla will be Read,Write,Execute
  * for user only. Nothing to group and others.
  */
-#define NS_MOZILLA_DIR_NAME		".mozilla"
+#define NS_MOZILLA_DIR_NAME		".classicmoz27"
 #define NS_MOZILLA_DIR_PERMISSION	00700
 #endif /* XP_UNIX */
 

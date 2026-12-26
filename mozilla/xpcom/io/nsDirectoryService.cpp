@@ -111,7 +111,7 @@
 #if defined(XP_WIN) || defined(XP_MAC) || defined(XP_OS2) || defined(XP_BEOS)
 #define DEFAULT_PRODUCT_DIR "Mozilla"
 #elif defined (XP_UNIX) || defined(XP_MACOSX)
-#define DEFAULT_PRODUCT_DIR ".mozilla"
+#define DEFAULT_PRODUCT_DIR ".classicmoz27"
 #endif
 
 //----------------------------------------------------------------------------------------

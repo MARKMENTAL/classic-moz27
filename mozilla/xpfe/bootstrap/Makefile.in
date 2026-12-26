@@ -66,11 +66,7 @@ ifeq ($(MOZ_WIDGET_TOOLKIT),windows)
 REQUIRES	+= intl profile appcomps
 endif
 
-ifeq ($(USE_SHORT_LIBNAME),1)
-PROGRAM		= mozilla$(BIN_SUFFIX)
-else
-PROGRAM		= mozilla-bin$(BIN_SUFFIX)
-endif
+PROGRAM		= classicmoz27-bin$(BIN_SUFFIX)
 
 CPPSRCS		= \
 		nsAppRunner.cpp \
@@ -256,18 +252,18 @@ libs:: mozilla.1
 install:: mozilla.1
 	$(SYSINSTALL) $(IFLAGS) $< $(DESTDIR)$(mandir)/man1
 
-mozilla:: mozilla.in Makefile.in Makefile $(DEPTH)/config/autoconf.mk
+classicmoz27:: mozilla.in Makefile.in Makefile $(DEPTH)/config/autoconf.mk
 	cat $< | sed -e "s|%MOZAPPDIR%|$(mozappdir)|" \
 		-e "s|%MREDIR%|$(mredir)|" > $@
 	chmod +x $@
 
-libs:: mozilla
+libs:: classicmoz27
 	$(INSTALL) $< $(DIST)/bin
 
-install:: mozilla
+install:: classicmoz27
 	$(SYSINSTALL) $< $(DESTDIR)$(bindir)
 
-GARBAGE += mozilla.1 mozilla
+GARBAGE += mozilla.1 classicmoz27
 
 endif
 

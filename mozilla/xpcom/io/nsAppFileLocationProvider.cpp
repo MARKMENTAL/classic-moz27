@@ -73,7 +73,7 @@
 #if defined(XP_WIN) || defined(XP_MAC) || defined(XP_OS2) || defined(XP_BEOS)
 #define DEFAULT_PRODUCT_DIR NS_LITERAL_CSTRING("Mozilla")
 #elif defined (XP_UNIX)
-#define DEFAULT_PRODUCT_DIR NS_LITERAL_CSTRING(".mozilla")
+#define DEFAULT_PRODUCT_DIR NS_LITERAL_CSTRING(".classicmoz27")
 #endif
 
 // Locally defined keys used by nsAppDirectoryEnumerator

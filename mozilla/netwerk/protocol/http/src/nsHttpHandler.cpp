@@ -80,7 +80,7 @@ static NS_DEFINE_CID(kCacheServiceCID, NS_CACHESERVICE_CID);
 static NS_DEFINE_CID(kEventQueueServiceCID, NS_EVENTQUEUESERVICE_CID);
 
 #define UA_PREF_PREFIX          "general.useragent."
-#define UA_APPNAME              "Mozilla"
+#define UA_APPNAME              "ClassicMoz27"
 #define UA_APPVERSION           "5.0"
 #define UA_APPSECURITY_FALLBACK "N"
 
