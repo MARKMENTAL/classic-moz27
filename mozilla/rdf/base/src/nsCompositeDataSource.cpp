@@ -61,7 +61,7 @@
 
 */
 
-#include <new.h>
+#include <new>
 #include "nsCOMPtr.h"
 #include "nsIComponentManager.h"
 #include "nsIEnumerator.h"
