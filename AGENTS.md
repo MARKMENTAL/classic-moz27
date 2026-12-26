@@ -104,7 +104,7 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 - [x] **Phase 2 — XPCOM & `xptcall`:** `xpcom` builds on x86_64. `TestXPTCInvoke`, the low-level `TestXPTCStub` dispatch test, and an XPConnect/xpcshell native-to-JS stub smoke test pass.
 - [x] **Phase 3 — Graphics & Widget Layer:** `gfx`, `gfx2`, and GTK2 `widget` build; a synthetic `nsIWidget` toplevel window becomes visible and paints through the X11/GTK2 path. Xft/FreeType remain disabled per `.mozconfig`.
 - [x] **Phase 4 — Full Suite Link & First Boot:** `classicmoz27` and `classicmoz27-bin` link, the app runs with ClassicMoz27 branding and `.classicmoz27` profile dir, and local HTML 4.01 plus plain HTTP smoke pages load and render in a GTK2 window.
-- [ ] **Phase 5 — Hardening & Modernization:** Fix runtime crashes, clean up `-fpermissive` hacks where practical, and evaluate modern HTTP/HTTPS support.
+- [x] **Phase 5 — Hardening & Modernization:** Cleaned startup/shutdown assertions, removed `-fpermissive` with a full rebuild, and validated multi-window JS/DOM and navigation smoke tests. Modern HTTPS remains deferred (TD-004); GTK2 clipboard support and occasional late-shutdown debug diagnostics remain follow-up items.
 
 ---
 
