@@ -47,12 +47,85 @@ try {
 }
 catch(e) {}
 
+function classicChromeThemeInitUI()
+{
+  var popup = document.getElementById("classicChromeThemePopup");
+  if (!popup || popup.getAttribute("classicChromeThemePopulated") == "true")
+    return;
+  popup.setAttribute("classicChromeThemePopulated", "true");
+
+  var presets = ClassicChromeTheme.presets;
+  for (var i = 0; i < presets.length; ++i) {
+    var item = document.createElementNS("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul",
+                                        "menuitem");
+    item.setAttribute("label", presets[i].name);
+    item.setAttribute("value", presets[i].id);
+    popup.appendChild(item);
+  }
+  classicChromeThemeSyncSelection();
+}
+
+function classicChromeThemeSyncSelection()
+{
+  var list = document.getElementById("classicChromeTheme");
+  if (!list)
+    return;
+
+  var popup = document.getElementById("classicChromeThemePopup");
+  var id = ClassicChromeTheme.getSelectedPresetID();
+  for (var i = 0; i < popup.childNodes.length; ++i) {
+    var item = popup.childNodes[i];
+    if (item.nodeType == 1 && item.getAttribute("value") == id) {
+      list.setAttribute("label", item.getAttribute("label"));
+      list.setAttribute("value", id);
+      return;
+    }
+  }
+  list.setAttribute("label", document.getElementById("classicChromeThemeSystem")
+                                    .getAttribute("label"));
+  list.setAttribute("value", "system");
+}
+
+function classicChromeThemePopupHidden()
+{
+  var list = document.getElementById("classicChromeTheme");
+  if (list) {
+    list.selectedItem = null;
+    classicChromeThemeSyncSelection();
+  }
+}
+
+function classicChromeThemeUpdateVisibility()
+{
+  var box = document.getElementById("classicChromeThemeBox");
+  var list = document.getElementById("skinsList");
+  if (!box || !list)
+    return;
+
+  var selectedItem = list.selectedItems.length ? list.selectedItems[0] : null;
+  var skinName = selectedItem ? selectedItem.getAttribute("name") :
+                 (ClassicChromeTheme.isClassicSelected() ? "classic/1.0" : "");
+  box.hidden = skinName != "classic/1.0";
+  if (!box.hidden)
+    classicChromeThemeSyncSelection();
+}
+
+function classicChromeThemeSelect()
+{
+  var list = document.getElementById("classicChromeTheme");
+  if (!list || !list.selectedItem)
+    return;
+  ClassicChromeTheme.setSelectedPresetID(list.selectedItem.getAttribute("value"));
+}
+
 function Startup()
 {
   gData = parent.hPrefWindow.wsm.dataManager.pageData["chrome://communicator/content/pref/pref-themes.xul"];
   var list = document.getElementById( "skinsList" );
+  classicChromeThemeInitUI();
   if (gData.loaded) {
     list.selectedIndex = gData.themeIndex;    
+    classicChromeThemeUpdateVisibility();
     return;
   }
   gData.loaded = true;
@@ -71,9 +144,16 @@ function Startup()
   var matches;
   for (var i = 0; i < list.childNodes.length; ++i) {
     var child = list.childNodes[i];
+    if (child.nodeType != 1)
+      continue;
     var name = child.getAttribute("name");
-    if (!theme)
-      matches = chromeRegistry.isSkinSelected(name, true) == Components.interfaces.nsIChromeRegistry.FULL;
+    if (!name)
+      continue;
+    if (!theme) {
+      matches = (name == "classic/1.0") ||
+                (chromeRegistry.isSkinSelected(name, true) ==
+                 Components.interfaces.nsIChromeRegistry.FULL);
+    }
     else
       matches = name == theme;
     if (matches) {
@@ -91,6 +171,8 @@ function Startup()
     while (description.hasChildNodes())
       description.removeChild(description.firstChild);
   }
+
+  classicChromeThemeUpdateVisibility();
 }
 
 function applySkin()
@@ -246,6 +328,8 @@ function themeSelect()
     uninstallButton.disabled = true;
     gData.name = null;
   }
+
+  classicChromeThemeUpdateVisibility();
 }
 
 

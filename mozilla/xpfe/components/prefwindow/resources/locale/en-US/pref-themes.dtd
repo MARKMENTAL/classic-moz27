@@ -16,3 +16,6 @@
 <!ENTITY  author.label            "Author">
 
 <!ENTITY  getNewThemes.label      "Get New Themes">
+
+<!ENTITY  classicChromeTheme.label  "Classic chrome theme:">
+<!ENTITY  classicChromeTheme.system "System Default (GTK 2)">

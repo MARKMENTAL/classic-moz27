@@ -43,6 +43,7 @@
   <stringbundle id="bundle_navigator"
                 src="chrome://navigator/locale/navigator.properties"/>
 
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
   <script type="application/x-javascript" src="chrome://communicator/content/pref/pref-themes.js"/>
 
   <description>&skinIntro.label;</description>
@@ -91,4 +92,19 @@
     <html:a id="themesLink" href="&getNewThemesURL;"
             style="display: block;" target="_new">&getNewThemes.label;</html:a>
   </hbox>
+  <vbox id="classicChromeThemeBox" hidden="true">
+    <spacer height="20"/>
+    <hbox align="center">
+      <label value="&classicChromeTheme.label;" control="classicChromeTheme"/>
+      <menulist id="classicChromeTheme" oncommand="classicChromeThemeSelect();"
+                style="width: 220px;">
+        <menupopup id="classicChromeThemePopup"
+                   onpopuphidden="classicChromeThemePopupHidden();">
+          <menuitem id="classicChromeThemeSystem"
+                    label="&classicChromeTheme.system;"
+                    value="system"/>
+        </menupopup>
+      </menulist>
+    </hbox>
+  </vbox>
 </page>
