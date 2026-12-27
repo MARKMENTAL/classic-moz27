@@ -743,13 +743,7 @@ var ClassicChromeTheme = {
     ]);
     css += aRule(s + "gripper", [
       "-moz-appearance: none !important;",
-      "background-color: " + p.accent + " !important;",
-      "min-width: 4px !important;",
-      "min-height: 24px !important;"
-    ]);
-    css += aRule(s + "thumb[orient=\"horizontal\"] > " + s + "gripper", [
-      "min-width: 24px !important;",
-      "min-height: 4px !important;"
+      "background-color: transparent !important;"
     ]);
     css += aRule(s + "scrollbarbutton", [
       "-moz-appearance: none !important;",
