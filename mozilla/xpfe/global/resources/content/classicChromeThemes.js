@@ -38,10 +38,23 @@ if (!window.ClassicChromeTheme) {
 var ClassicChromeTheme = {
   PREF_NAME: "browser.chrome.classic.preset",
   SKIN_PREF: "general.skins.selectedSkin",
+  NATIVE_SCROLLBAR_PREF: "browser.chrome.classic.nativeScrollbarPalette",
   SYSTEM_PRESET: "system",
   CLASSIC_SKIN: "classic/1.0",
   MODERN_SKIN: "modern/1.0",
   NAVIGATOR_PACKAGE: "navigator",
+  _nativeScrollbarPaletteValue: null,
+  modernScrollbarPalette: {
+    face: "#b1bbc5",
+    alt: "#9ca2aa",
+    text: "#000000",
+    light: "#e4ebf2",
+    highlight: "#c3cad2",
+    dark: "#8f9dad",
+    shadow: "#a4afbb",
+    accent: "#9ca8b4",
+    accentText: "#000000"
+  },
 
   // Each preset is defined by three Mozilla-oriented source colors:
   //   threeDFace - the base 3-D object/button/window face color
@@ -152,6 +165,17 @@ var ClassicChromeTheme = {
     }
   },
 
+  isModernRuntimeSelected: function() {
+    try {
+      var registry = Components.classes["@mozilla.org/chrome/chrome-registry;1"]
+                               .getService(Components.interfaces.nsIChromeRegistry);
+      return registry.isSkinSelectedForPackage(this.MODERN_SKIN,
+                                               this.NAVIGATOR_PACKAGE, true);
+    } catch (e) {
+      return false;
+    }
+  },
+
   isClassicSelected: function() {
     var skin = this.CLASSIC_SKIN;
     try {
@@ -161,6 +185,43 @@ var ClassicChromeTheme = {
     if (skin != this.CLASSIC_SKIN)
       return false;
     return this.isClassicRuntimeSelected();
+  },
+
+  _serializeNativeScrollbarPalette: function(aMode, aPalette) {
+    return aMode + "|" + [aPalette.face, aPalette.alt, aPalette.text,
+                          aPalette.light, aPalette.highlight, aPalette.dark,
+                          aPalette.shadow, aPalette.accent,
+                          aPalette.accentText].join("|");
+  },
+
+  _setNativeScrollbarPalette: function(aValue) {
+    if (this._nativeScrollbarPaletteValue == aValue)
+      return;
+    this._nativeScrollbarPaletteValue = aValue;
+    try {
+      this._prefService().setCharPref(this.NATIVE_SCROLLBAR_PREF, aValue);
+    } catch (e) {
+    }
+  },
+
+  _syncNativeScrollbarPalette: function() {
+    var value = "";
+    if (this.isClassicSelected()) {
+      var id = this.getSelectedPresetID();
+      if (id == this.SYSTEM_PRESET) {
+        value = "system";
+      } else {
+        var preset = this.getPreset(id);
+        if (preset) {
+          value = this._serializeNativeScrollbarPalette(
+            "classic", this.derivePalette(preset));
+        }
+      }
+    } else if (this.isModernRuntimeSelected()) {
+      value = this._serializeNativeScrollbarPalette(
+        "modern", this.modernScrollbarPalette);
+    }
+    this._setNativeScrollbarPalette(value);
   },
 
   _hexToRGB: function(aHex) {
@@ -1066,6 +1127,7 @@ var ClassicChromeTheme = {
     var contentWindow = this._getContentWindow(aWindow);
     if (contentWindow)
       this._applyContentStyles(contentWindow, contentCSS, aIncludeFrames);
+    this._syncNativeScrollbarPalette();
   },
 
   _windows: [],
@@ -1236,8 +1298,10 @@ var ClassicChromeTheme = {
     }
     if (aWindow)
       aWindow.__classicChromeThemeStarted = false;
-    if (!this._windows.length)
+    if (!this._windows.length) {
+      this._setNativeScrollbarPalette("");
       this._removeObservers();
+    }
   }
 };
 if (window.addEventListener) {
