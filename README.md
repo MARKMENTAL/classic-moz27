@@ -172,7 +172,9 @@ successfully. Close the window normally to test shutdown.
 ## Known Limitations and Notes
 
 - **Modern HTTPS/TLS is not implemented:** crypto/PSM is disabled (TD-004).
-  Local files and plain HTTP work; modern TLS 1.2/1.3 is deferred.
+  Local files and plain HTTP work; modern TLS 1.2/1.3 is deferred. Opening an
+  HTTPS URL displays an unsupported secure connection message instead of a
+  PSM installation prompt.
 - **Xft/FreeType are disabled:** expect a startup diagnostic
   `WARNING: freetype not compiled in` and legacy non-antialiased font
   rendering.
