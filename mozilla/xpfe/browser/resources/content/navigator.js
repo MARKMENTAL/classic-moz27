@@ -340,6 +340,8 @@ function Startup()
   addPrefListener(gButtonPrefListener); 
   addPrefListener(gTabStripPrefListener);
 
+  ClassicChromeTheme.startupWindow(window);
+
   window.browserContentListener =
     new nsBrowserContentListener(window, getBrowser());
   
@@ -532,6 +534,8 @@ function Shutdown()
   // unregister us as a pref listener
   removePrefListener(gButtonPrefListener);
   removePrefListener(gTabStripPrefListener);
+
+  ClassicChromeTheme.shutdownWindow(window);
 
   window.browserContentListener.close();
   // Close the app core.

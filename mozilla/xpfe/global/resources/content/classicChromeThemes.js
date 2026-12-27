@@ -1,0 +1,556 @@
+/* -*- Mode: Java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * Version: NPL 1.1/GPL 2.0/LGPL 2.1
+ *
+ * The contents of this file are subject to the Netscape Public License Version
+ * 1.1 (the "License"); you may not use this file except in compliance with
+ * the License. You may obtain a copy of the License at
+ * http://www.mozilla.org/NPL/
+ *
+ * Software distributed under the License is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License
+ * for the specific language governing rights and limitations under the
+ * License.
+ *
+ * The Original Code is ClassicMoz27 chrome theme code.
+ *
+ * The Initial Developer of the Original Code is
+ * Mark Robillard Jr (MARKMENTAL).
+ * Portions created by the Initial Developer are Copyright (C) 2026
+ * Mark Robillard Jr (MARKMENTAL). All Rights Reserved.
+ *
+ * Contributor(s):
+ *
+ * Alternatively, the contents of this file may be used under the terms of
+ * either the GNU General Public License Version 2 or later (the "GPL"), or
+ * the GNU Lesser General Public License Version 2.1 or later (the "LGPL"),
+ * in which case the provisions of the GPL or the LGPL are applicable instead
+ * of those above. If you wish to allow use of your version of this file only
+ * under the terms of either the GPL or the LGPL, and not to allow others to
+ * use your version of this file under the terms of the NPL, indicate your
+ * decision by deleting the provisions above and replace them with the notice
+ * and other provisions required by the GPL or the LGPL. If you do not delete
+ * the provisions above, a recipient may use your version of this file under
+ * the terms of any one of the NPL, the GPL or the LGPL.
+ *
+ * ***** END LICENSE BLOCK ***** */
+
+var ClassicChromeTheme = {
+  PREF_NAME: "browser.chrome.classic.preset",
+  SYSTEM_PRESET: "system",
+  CLASSIC_SKIN: "classic/1.0",
+
+  // Each preset is defined by three Mozilla-oriented source colors:
+  //   threeDFace - the base 3-D object/button/window face color
+  //   primary    - the base workspace/canvas background color
+  //   accent     - the selection and active-chrome highlight color
+  presets: [
+    { id: "motif-classic", name: "Motif Classic", threeDFace: "#b8b8b8", primary: "#000000", accent: "#669999" },
+    { id: "slate", name: "Slate", threeDFace: "#9aa3ad", primary: "#000000", accent: "#445566" },
+    { id: "midnight", name: "Midnight", threeDFace: "#2b3242", primary: "#000000", accent: "#2f4f82" },
+    { id: "sand", name: "Sand", threeDFace: "#d8c9a8", primary: "#000000", accent: "#c9a66b" },
+    { id: "sunset-brass", name: "Sunset Brass", threeDFace: "#6b5444", primary: "#000000", accent: "#a85a2e" },
+    { id: "mono", name: "Mono", threeDFace: "#b0b0b0", primary: "#000000", accent: "#202020" },
+    { id: "solaris-crimson", name: "Solaris Crimson", threeDFace: "#aeb2c3", primary: "#574c8f", accent: "#b24d7a" },
+    { id: "solaris-9-10", name: "Solaris 9/10", threeDFace: "#b8b8c2", primary: "#3a364f", accent: "#5f5997" },
+    { id: "hp-ux-vue", name: "HP-UX VUE", threeDFace: "#4992a7", primary: "#244f5c", accent: "#eda870" },
+    { id: "hp-ux-cde", name: "HP-UX CDE", threeDFace: "#8f9aa3", primary: "#3f4a54", accent: "#eda870" },
+    { id: "aixwindows", name: "AIXwindows", threeDFace: "#aeb2b8", primary: "#2f5966", accent: "#5b7fa3" },
+    { id: "sgi-irix-indigo-magic", name: "SGI IRIX Indigo Magic", threeDFace: "#6f8296", primary: "#2f4558", accent: "#d9a441" },
+    { id: "dark", name: "Dark", threeDFace: "#666666", primary: "#1c1c1c", accent: "#268bd2" },
+    { id: "light", name: "Light", threeDFace: "#666666", primary: "#d0d0d0", accent: "#268bd2" },
+    { id: "solarized-dark", name: "Solarized Dark", threeDFace: "#073642", primary: "#002b36", accent: "#268bd2" },
+    { id: "solarized-light", name: "Solarized Light", threeDFace: "#eee8d5", primary: "#fdf6e3", accent: "#268bd2" },
+    { id: "dracula", name: "Dracula", threeDFace: "#6272a4", primary: "#282a36", accent: "#bd93f9" },
+    { id: "gruvbox-dark", name: "Gruvbox Dark", threeDFace: "#928374", primary: "#282828", accent: "#458588" },
+    { id: "gruvbox-light", name: "Gruvbox Light", threeDFace: "#7c6f64", primary: "#fbf1c7", accent: "#458588" },
+    { id: "nord", name: "Nord", threeDFace: "#4c566a", primary: "#2e3440", accent: "#81a1c1" },
+    { id: "monokai", name: "Monokai", threeDFace: "#75715e", primary: "#272822", accent: "#66d9ef" },
+    { id: "tokyo-night", name: "Tokyo Night", threeDFace: "#414868", primary: "#1a1b26", accent: "#7aa2f7" },
+    { id: "one-dark", name: "One Dark", threeDFace: "#5c6370", primary: "#282c34", accent: "#61afef" },
+    { id: "cyberpunk-2077", name: "Cyberpunk 2077", threeDFace: "#333333", primary: "#0d0d0d", accent: "#00b8ff" },
+    { id: "cyan-on-black", name: "Cyan on Black", threeDFace: "#666666", primary: "#000000", accent: "#00ffff" },
+    { id: "red-on-black", name: "Red on Black", threeDFace: "#666666", primary: "#000000", accent: "#ff0000" },
+    { id: "lime-green-on-black", name: "Lime Green on Black", threeDFace: "#666666", primary: "#000000", accent: "#00ff00" },
+    { id: "chartreuse-on-black", name: "Chartreuse on Black", threeDFace: "#666666", primary: "#000000", accent: "#7fff00" },
+    { id: "amber-on-black", name: "Amber on Black", threeDFace: "#666666", primary: "#000000", accent: "#ffbf00" },
+    { id: "blueberry-on-black", name: "Blueberry on Black", threeDFace: "#37474f", primary: "#000000", accent: "#8ec5fc" },
+    { id: "spring-blossom", name: "Spring Blossom", threeDFace: "#558b2f", primary: "#2d5016", accent: "#ffb7c5" },
+    { id: "summer-sunset", name: "Summer Sunset", threeDFace: "#424242", primary: "#1a1a2e", accent: "#d81b60" },
+    { id: "autumn-forest", name: "Autumn Forest", threeDFace: "#6d4c41", primary: "#3e2723", accent: "#5d4037" },
+    { id: "winter-frost", name: "Winter Frost", threeDFace: "#283593", primary: "#1a237e", accent: "#00acc1" },
+    { id: "stormy-night", name: "Stormy Night", threeDFace: "#455a64", primary: "#263238", accent: "#607d8b" },
+    { id: "sunny-day", name: "Sunny Day", threeDFace: "#558b2f", primary: "#33691e", accent: "#00897b" },
+    { id: "foggy-morning", name: "Foggy Morning", threeDFace: "#607d8b", primary: "#455a64", accent: "#90a4ae" },
+    { id: "lavender-purple-on-black", name: "Lavender Purple on Black", threeDFace: "#4b0082", primary: "#000000", accent: "#c8a2c8" },
+    { id: "d70a53-on-black", name: "#d70a53 on Black", threeDFace: "#550022", primary: "#000000", accent: "#d70a53" },
+    { id: "gold-on-black", name: "Gold on Black", threeDFace: "#554400", primary: "#000000", accent: "#ffd700" },
+    { id: "rose-gold-on-black", name: "Rose Gold on Black", threeDFace: "#552233", primary: "#000000", accent: "#e0bfb8" },
+    { id: "ibm-vga", name: "IBM VGA", threeDFace: "#555555", primary: "#000000", accent: "#0000aa" },
+    { id: "miku-nt", name: "Miku NT", threeDFace: "#3a3a3a", primary: "#1a1a1a", accent: "#338296" },
+    { id: "eva-unit-00-prototype", name: "Eva Unit-00 (Prototype)", threeDFace: "#5c4520", primary: "#2a1a05", accent: "#ffc24a" },
+    { id: "eva-unit-00-rei", name: "Eva Unit-00 (Rei)", threeDFace: "#3d4f63", primary: "#0a1526", accent: "#b7dcff" },
+    { id: "eva-unit-01-shinji", name: "Eva Unit-01 (Shinji)", threeDFace: "#4a3b63", primary: "#241030", accent: "#8aff5c" },
+    { id: "eva-unit-02-asuka", name: "Eva Unit-02 (Asuka)", threeDFace: "#5c2a2a", primary: "#350808", accent: "#ff8c42" },
+    { id: "strange-red", name: "Strange Red", threeDFace: "#2a1515", primary: "#090404", accent: "#ca6a6a" },
+    { id: "burgundy-on-black", name: "Burgundy on Black", threeDFace: "#300008", primary: "#000000", accent: "#900020" },
+    { id: "win95-teal", name: "Win95 Teal", threeDFace: "#555555", primary: "#000000", accent: "#008080" },
+    { id: "classicmoz27", name: "ClassicMoz27", threeDFace: "#c7ced6", primary: "#10263b", accent: "#1f5f99" },
+    { id: "cyber-moziku", name: "Cyber Moziku", threeDFace: "#338296", primary: "#12212b", accent: "#e43d82" },
+    { id: "cm27-terminal", name: "CM/27 Terminal", threeDFace: "#16323b", primary: "#081419", accent: "#e43d82" },
+    { id: "beos-tracker", name: "BeOS Tracker", threeDFace: "#c8c8c8", primary: "#1d5f8a", accent: "#f3c737" },
+    { id: "nextstep", name: "NeXTSTEP", threeDFace: "#b8b8b8", primary: "#2b2b2b", accent: "#595959" },
+    { id: "amiga-workbench", name: "Amiga Workbench", threeDFace: "#b0b0b0", primary: "#003c7a", accent: "#0055aa" }
+  ],
+
+  _prefService: function() {
+    var service = Components.classes["@mozilla.org/preferences-service;1"]
+                             .getService(Components.interfaces.nsIPrefService);
+    return service.getBranch(null);
+  },
+
+  getPreset: function(aID) {
+    for (var i = 0; i < this.presets.length; ++i) {
+      if (this.presets[i].id == aID)
+        return this.presets[i];
+    }
+    return null;
+  },
+
+  getSelectedPresetID: function() {
+    var id = this.SYSTEM_PRESET;
+    try {
+      id = this._prefService().getCharPref(this.PREF_NAME);
+    } catch (e) {
+    }
+    if (id != this.SYSTEM_PRESET && !this.getPreset(id))
+      id = this.SYSTEM_PRESET;
+    return id;
+  },
+
+  setSelectedPresetID: function(aID) {
+    if (aID != this.SYSTEM_PRESET && !this.getPreset(aID))
+      aID = this.SYSTEM_PRESET;
+    this._prefService().setCharPref(this.PREF_NAME, aID);
+    return aID;
+  },
+
+  isClassicSelected: function() {
+    var skin = this.CLASSIC_SKIN;
+    try {
+      skin = this._prefService().getCharPref("general.skins.selectedSkin");
+    } catch (e) {
+    }
+    return skin == this.CLASSIC_SKIN;
+  },
+
+  _hexToRGB: function(aHex) {
+    var hex = aHex.charAt(0) == "#" ? aHex.substring(1) : aHex;
+    return [parseInt(hex.substring(0, 2), 16),
+            parseInt(hex.substring(2, 4), 16),
+            parseInt(hex.substring(4, 6), 16)];
+  },
+
+  _toHex: function(aRGB) {
+    var result = "#";
+    for (var i = 0; i < 3; ++i) {
+      var part = Math.round(aRGB[i]).toString(16);
+      result += part.length == 1 ? "0" + part : part;
+    }
+    return result;
+  },
+
+  _mix: function(aA, aB, aAmount) {
+    return [Math.round(aA[0] + (aB[0] - aA[0]) * aAmount),
+            Math.round(aA[1] + (aB[1] - aA[1]) * aAmount),
+            Math.round(aA[2] + (aB[2] - aA[2]) * aAmount)];
+  },
+
+  _linearChannel: function(aValue) {
+    var c = aValue / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  },
+
+  _luminance: function(aRGB) {
+    return 0.2126 * this._linearChannel(aRGB[0]) +
+           0.7152 * this._linearChannel(aRGB[1]) +
+           0.0722 * this._linearChannel(aRGB[2]);
+  },
+
+  _contrastText: function(aRGB) {
+    var luminance = this._luminance(aRGB);
+    var blackContrast = (luminance + 0.05) / 0.05;
+    var whiteContrast = 1.05 / (luminance + 0.05);
+    return blackContrast >= whiteContrast ? [0, 0, 0] : [255, 255, 255];
+  },
+
+  derivePalette: function(aPreset) {
+    var face = this._hexToRGB(aPreset.threeDFace);
+    var primary = this._hexToRGB(aPreset.primary);
+    var accent = this._hexToRGB(aPreset.accent);
+    var black = [0, 0, 0];
+    var white = [255, 255, 255];
+    var text = this._contrastText(face);
+    var alt = this._mix(face, primary, 0.12);
+    var altText = this._contrastText(alt);
+    var field = this._mix(face, primary, 0.20);
+    var fieldText = this._contrastText(field);
+    var hover = this._mix(face, accent, 0.30);
+    var accentHover = this._mix(accent, white, 0.18);
+    var accentPressed = this._mix(accent, black, 0.18);
+
+    return {
+      face: this._toHex(face),
+      primary: this._toHex(primary),
+      accent: this._toHex(accent),
+      text: this._toHex(text),
+      primaryText: this._toHex(this._contrastText(primary)),
+      alt: this._toHex(alt),
+      altText: this._toHex(altText),
+      field: this._toHex(field),
+      fieldText: this._toHex(fieldText),
+      hover: this._toHex(hover),
+      hoverText: this._toHex(this._contrastText(hover)),
+      accentText: this._toHex(this._contrastText(accent)),
+      accentHover: this._toHex(accentHover),
+      accentHoverText: this._toHex(this._contrastText(accentHover)),
+      accentPressed: this._toHex(accentPressed),
+      accentPressedText: this._toHex(this._contrastText(accentPressed)),
+      disabled: this._toHex(this._mix(text, face, 0.45)),
+      highlight: this._toHex(this._mix(face, white, 0.55)),
+      light: this._toHex(this._mix(face, white, 0.25)),
+      shadow: this._toHex(this._mix(face, black, 0.35)),
+      dark: this._toHex(this._mix(face, black, 0.60))
+    };
+  },
+
+  buildCSS: function(aPreset) {
+    var p = this.derivePalette(aPreset);
+    function rule(aSelector, aDeclarations) {
+      return aSelector + " {\n  " + aDeclarations.join("\n  ") + "\n}\n";
+    }
+
+    var css = "";
+    css += "@namespace url(\"http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul\");\n";
+    css += "@namespace html url(\"http://www.w3.org/1999/xhtml\");\n";
+    css += "/* ClassicMoz27 Classic chrome theme: " + aPreset.id + " */\n";
+
+    css += rule("window", [
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;"
+    ]);
+    css += rule("toolbox", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.alt + " !important;",
+      "color: " + p.altText + " !important;",
+      "border-color: " + p.dark + " !important;"
+    ]);
+    css += rule("toolbar, menubar", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.alt + " !important;",
+      "color: " + p.altText + " !important;",
+      "border-color: " + p.shadow + " !important;"
+    ]);
+    css += rule("menubar > menu", [
+      "-moz-appearance: none !important;",
+      "color: " + p.altText + " !important;"
+    ]);
+    css += rule("menubar > menu[_moz-menuactive=\"true\"], menubar > menu[open=\"true\"]", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;",
+      "border-color: " + p.accentPressed + " !important;"
+    ]);
+    css += rule(".toolbar-holder, toolbargrippy, .collapsed-tray-spacer", [
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "border-color: " + p.shadow + " !important;"
+    ]);
+    css += rule("toolbarseparator", [
+      "border-left-color: " + p.shadow + " !important;",
+      "border-right-color: " + p.highlight + " !important;"
+    ]);
+
+    css += rule("button", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "-moz-border-top-colors: transparent " + p.highlight + " " + p.light + " !important;",
+      "-moz-border-right-colors: transparent " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-bottom-colors: transparent " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: transparent " + p.highlight + " " + p.light + " !important;"
+    ]);
+    css += rule("button:hover", [
+      "background-color: " + p.hover + " !important;",
+      "color: " + p.hoverText + " !important;"
+    ]);
+    css += rule("button:hover:active, button[open=\"true\"], button[checked=\"true\"]", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;",
+      "-moz-border-top-colors: transparent " + p.shadow + " " + p.dark + " !important;",
+      "-moz-border-right-colors: transparent " + p.light + " " + p.highlight + " !important;",
+      "-moz-border-bottom-colors: transparent " + p.light + " " + p.highlight + " !important;",
+      "-moz-border-left-colors: transparent " + p.shadow + " " + p.dark + " !important;"
+    ]);
+    css += rule("button[disabled=\"true\"]", [
+      "color: " + p.disabled + " !important;"
+    ]);
+
+    css += rule("toolbarbutton", [
+      "-moz-appearance: none !important;",
+      "background-color: transparent !important;",
+      "color: " + p.altText + " !important;"
+    ]);
+    css += rule("toolbarbutton:hover, toolbarbutton[buttonover=\"true\"]", [
+      "background-color: " + p.hover + " !important;",
+      "color: " + p.hoverText + " !important;",
+      "-moz-border-top-colors: " + p.dark + " " + p.highlight + " !important;",
+      "-moz-border-right-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: " + p.dark + " " + p.highlight + " !important;"
+    ]);
+    css += rule("toolbarbutton:hover:active, toolbarbutton[open=\"true\"], toolbarbutton[checked=\"true\"]", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;",
+      "-moz-border-top-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-right-colors: " + p.dark + " " + p.highlight + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.highlight + " !important;",
+      "-moz-border-left-colors: " + p.dark + " " + p.shadow + " !important;"
+    ]);
+    css += rule("toolbarbutton[disabled=\"true\"], toolbarbutton[disabled=\"true\"]:hover, toolbarbutton[disabled=\"true\"]:hover:active", [
+      "color: " + p.disabled + " !important;"
+    ]);
+
+    css += rule("menupopup, popup", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "-moz-border-top-colors: " + p.light + " " + p.highlight + " !important;",
+      "-moz-border-right-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: " + p.light + " " + p.highlight + " !important;"
+    ]);
+    css += rule("menu, menuitem", [
+      "-moz-appearance: none !important;",
+      "color: " + p.text + " !important;"
+    ]);
+    css += rule("menupopup > menu[_moz-menuactive=\"true\"], menupopup > menuitem[_moz-menuactive=\"true\"], popup > menu[_moz-menuactive=\"true\"], popup > menuitem[_moz-menuactive=\"true\"]", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;"
+    ]);
+    css += rule("menu[disabled=\"true\"], menuitem[disabled=\"true\"], menu[_moz-menuactive=\"true\"][disabled=\"true\"], menuitem[_moz-menuactive=\"true\"][disabled=\"true\"]", [
+      "color: " + p.disabled + " !important;"
+    ]);
+    css += rule("menuseparator", [
+      "border-top-color: " + p.shadow + " !important;",
+      "border-bottom-color: " + p.highlight + " !important;"
+    ]);
+
+    css += rule("textbox", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.field + " !important;",
+      "color: " + p.fieldText + " !important;",
+      "-moz-border-top-colors: " + p.shadow + " " + p.dark + " !important;",
+      "-moz-border-right-colors: " + p.highlight + " " + p.light + " !important;",
+      "-moz-border-bottom-colors: " + p.highlight + " " + p.light + " !important;",
+      "-moz-border-left-colors: " + p.shadow + " " + p.dark + " !important;"
+    ]);
+    css += rule("html|*.textbox-input, html|*.textbox-textarea", [
+      "background-color: " + p.field + " !important;",
+      "color: " + p.fieldText + " !important;"
+    ]);
+    css += rule("textbox[readonly=\"true\"], textbox[disabled=\"true\"]", [
+      "background-color: " + p.alt + " !important;",
+      "color: " + p.disabled + " !important;"
+    ]);
+
+    css += rule("menulist", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.field + " !important;",
+      "color: " + p.fieldText + " !important;",
+      "-moz-border-top-colors: " + p.shadow + " " + p.dark + " !important;",
+      "-moz-border-right-colors: " + p.highlight + " " + p.light + " !important;",
+      "-moz-border-bottom-colors: " + p.highlight + " " + p.light + " !important;",
+      "-moz-border-left-colors: " + p.shadow + " " + p.dark + " !important;"
+    ]);
+    css += rule("menulist > .menulist-dropmarker", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "-moz-border-top-colors: " + p.light + " " + p.highlight + " !important;",
+      "-moz-border-right-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: " + p.light + " " + p.highlight + " !important;"
+    ]);
+    css += rule("menulist:focus > .menulist-label-box", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;",
+      "border-color: " + p.accentPressed + " !important;"
+    ]);
+
+    css += rule("statusbar", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.alt + " !important;",
+      "color: " + p.altText + " !important;",
+      "border-top-color: " + p.light + " !important;",
+      "border-left-color: " + p.shadow + " !important;",
+      "border-right-color: " + p.highlight + " !important;",
+      "border-bottom-color: " + p.highlight + " !important;"
+    ]);
+    css += rule("statusbarpanel", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.alt + " !important;",
+      "color: " + p.altText + " !important;",
+      "border-left-color: " + p.highlight + " !important;",
+      "border-top-color: " + p.highlight + " !important;",
+      "border-right-color: " + p.shadow + " !important;",
+      "border-bottom-color: " + p.shadow + " !important;"
+    ]);
+    css += rule("#statusbar-icon, progressmeter", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.field + " !important;",
+      "border-color: " + p.shadow + " !important;",
+      "color: " + p.accent + " !important;"
+    ]);
+
+    css += rule("tab", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "border-color: " + p.shadow + " !important;"
+    ]);
+    css += rule("tab[selected=\"true\"]", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;"
+    ]);
+    css += rule("tabpanels", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.alt + " !important;",
+      "color: " + p.altText + " !important;",
+      "border-color: " + p.shadow + " !important;"
+    ]);
+
+    css += rule("#sidebar-box", [
+      "background-color: " + p.primary + " !important;",
+      "color: " + p.primaryText + " !important;",
+      "border-color: " + p.shadow + " !important;"
+    ]);
+    css += rule(".sidebarheader-main", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;",
+      "border-color: " + p.accentPressed + " !important;"
+    ]);
+    css += rule(".box-texttab", [
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;"
+    ]);
+    css += rule(".box-texttab[selected=\"true\"]", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;"
+    ]);
+    css += rule(".loadarea, .sidebar-iframe-no-panels", [
+      "background-color: " + p.field + " !important;",
+      "color: " + p.fieldText + " !important;"
+    ]);
+
+    css += rule("treechildren", [
+      "background-color: " + p.field + " !important;",
+      "color: " + p.fieldText + " !important;"
+    ]);
+    css += rule("treechildren:-moz-tree-row(selected)", [
+      "background-color: " + p.accent + " !important;"
+    ]);
+    css += rule("treechildren:-moz-tree-cell-text(selected)", [
+      "color: " + p.accentText + " !important;"
+    ]);
+    css += rule("treecol, treecolpicker", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "border-color: " + p.shadow + " !important;"
+    ]);
+
+    css += rule("tooltip", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.primary + " !important;",
+      "color: " + p.primaryText + " !important;",
+      "border-color: " + p.accent + " !important;"
+    ]);
+
+    return css;
+  },
+
+  _applyStyle: function(aWindow, aCSS) {
+    if (!aWindow || !aWindow.document)
+      return;
+    var doc = aWindow.document;
+    var style = doc.getElementById("classic-chrome-theme-style");
+    if (!aCSS) {
+      if (style && style.parentNode)
+        style.parentNode.removeChild(style);
+      return;
+    }
+    if (!style) {
+      style = doc.createElementNS("http://www.w3.org/1999/xhtml", "style");
+      style.setAttribute("type", "text/css");
+      style.setAttribute("id", "classic-chrome-theme-style");
+      doc.documentElement.appendChild(style);
+    }
+    while (style.firstChild)
+      style.removeChild(style.firstChild);
+    style.appendChild(doc.createTextNode(aCSS));
+  },
+
+  applyToWindow: function(aWindow) {
+    if (!aWindow || !aWindow.document)
+      return;
+    if (!this.isClassicSelected()) {
+      this._applyStyle(aWindow, null);
+      return;
+    }
+    var id = this.getSelectedPresetID();
+    var preset = this.getPreset(id);
+    if (!preset) {
+      this._applyStyle(aWindow, null);
+      return;
+    }
+    this._applyStyle(aWindow, this.buildCSS(preset));
+  },
+
+  _observer: {
+    domain: "browser.chrome.classic.preset",
+    observe: function(aSubject, aTopic, aData) {
+      if (aTopic != "nsPref:changed")
+        return;
+      if (ClassicChromeTheme._window)
+        ClassicChromeTheme.applyToWindow(ClassicChromeTheme._window);
+    }
+  },
+
+  startupWindow: function(aWindow) {
+    this._window = aWindow;
+    this.applyToWindow(aWindow);
+    try {
+      var branch = this._prefService()
+                       .QueryInterface(Components.interfaces.nsIPrefBranchInternal);
+      branch.addObserver("browser.chrome.classic.preset", this._observer, false);
+      this._observing = true;
+    } catch (e) {
+      this._observing = false;
+    }
+  },
+
+  shutdownWindow: function(aWindow) {
+    if (this._observing) {
+      try {
+        var branch = this._prefService()
+                         .QueryInterface(Components.interfaces.nsIPrefBranchInternal);
+        branch.removeObserver("browser.chrome.classic.preset", this._observer);
+      } catch (e) {
+      }
+      this._observing = false;
+    }
+    this._applyStyle(aWindow, null);
+    if (this._window == aWindow)
+      this._window = null;
+  }
+};

@@ -39,6 +39,7 @@ toolkit.jar:
         content/global/nsTransferable.js            (resources/content/nsTransferable.js) 
         content/global/nsJSComponentManager.js      (resources/content/nsJSComponentManager.js) 
         content/global/nsUserSettings.js            (resources/content/nsUserSettings.js) 
+        content/global/classicChromeThemes.js       (resources/content/classicChromeThemes.js)
         content/global/xul.css                      (resources/content/xul.css) 
         content/global/printdialog.xul              (resources/content/printdialog.xul)
         content/global/printdialog.js               (resources/content/printdialog.js)

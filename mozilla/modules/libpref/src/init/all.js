@@ -104,6 +104,7 @@ pref("browser.chrome.favicons", false);
 
 pref("browser.chrome.toolbar_tips",         true);
 pref("browser.chrome.toolbar_style",        2);
+pref("browser.chrome.classic.preset",       "system");
 
 pref("browser.toolbars.showbutton.bookmarks", true);
 pref("browser.toolbars.showbutton.go",      false);
