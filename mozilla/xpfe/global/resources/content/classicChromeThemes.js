@@ -36,8 +36,11 @@
 
 var ClassicChromeTheme = {
   PREF_NAME: "browser.chrome.classic.preset",
+  SKIN_PREF: "general.skins.selectedSkin",
   SYSTEM_PRESET: "system",
   CLASSIC_SKIN: "classic/1.0",
+  MODERN_SKIN: "modern/1.0",
+  NAVIGATOR_PACKAGE: "navigator",
 
   // Each preset is defined by three Mozilla-oriented source colors:
   //   threeDFace - the base 3-D object/button/window face color
@@ -134,13 +137,29 @@ var ClassicChromeTheme = {
     return aID;
   },
 
+  isClassicRuntimeSelected: function() {
+    try {
+      var registry = Components.classes["@mozilla.org/chrome/chrome-registry;1"]
+                               .getService(Components.interfaces.nsIChromeRegistry);
+      if (registry.isSkinSelectedForPackage(this.MODERN_SKIN,
+                                            this.NAVIGATOR_PACKAGE, true))
+        return false;
+      return registry.isSkinSelectedForPackage(this.CLASSIC_SKIN,
+                                               this.NAVIGATOR_PACKAGE, true);
+    } catch (e) {
+      return false;
+    }
+  },
+
   isClassicSelected: function() {
     var skin = this.CLASSIC_SKIN;
     try {
-      skin = this._prefService().getCharPref("general.skins.selectedSkin");
+      skin = this._prefService().getCharPref(this.SKIN_PREF);
     } catch (e) {
     }
-    return skin == this.CLASSIC_SKIN;
+    if (skin != this.CLASSIC_SKIN)
+      return false;
+    return this.isClassicRuntimeSelected();
   },
 
   _hexToRGB: function(aHex) {
@@ -517,7 +536,6 @@ var ClassicChromeTheme = {
   },
 
   _observer: {
-    domain: "browser.chrome.classic.preset",
     observe: function(aSubject, aTopic, aData) {
       if (aTopic != "nsPref:changed")
         return;
@@ -532,7 +550,8 @@ var ClassicChromeTheme = {
     try {
       var branch = this._prefService()
                        .QueryInterface(Components.interfaces.nsIPrefBranchInternal);
-      branch.addObserver("browser.chrome.classic.preset", this._observer, false);
+      branch.addObserver(this.PREF_NAME, this._observer, false);
+      branch.addObserver(this.SKIN_PREF, this._observer, false);
       this._observing = true;
     } catch (e) {
       this._observing = false;
@@ -544,7 +563,8 @@ var ClassicChromeTheme = {
       try {
         var branch = this._prefService()
                          .QueryInterface(Components.interfaces.nsIPrefBranchInternal);
-        branch.removeObserver("browser.chrome.classic.preset", this._observer);
+        branch.removeObserver(this.PREF_NAME, this._observer);
+        branch.removeObserver(this.SKIN_PREF, this._observer);
       } catch (e) {
       }
       this._observing = false;
