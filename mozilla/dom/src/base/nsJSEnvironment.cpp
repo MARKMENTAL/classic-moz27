@@ -86,6 +86,8 @@
 #include "nsIJVMManager.h"
 #include "nsILiveConnectManager.h"
 
+extern PRBool gXPCOMShuttingDown;
+
 const size_t gStackSize = 8192;
 
 static NS_DEFINE_IID(kPrefServiceCID, NS_PREF_CID);
@@ -429,17 +431,21 @@ nsJSContext::~nsJSContext()
   ::JS_SetContextPrivate(mContext, nsnull);
 
   // Unregister our "javascript.options.*" pref-changed callback.
-  nsCOMPtr<nsIPref> prefs(do_GetService(kPrefServiceCID));
-  if (prefs) {
-    prefs->UnregisterCallback(js_options_dot_str, JSOptionChangedCallback,
-                              this);
+  if (!gXPCOMShuttingDown) {
+    nsCOMPtr<nsIPref> prefs(do_GetService(kPrefServiceCID));
+    if (prefs) {
+      prefs->UnregisterCallback(js_options_dot_str, JSOptionChangedCallback,
+                                this);
+    }
   }
 
   // Release mGlobalWrapperRef before the context is destroyed
   mGlobalWrapperRef = nsnull;
 
   // Let xpconnect destroy the JSContext when it thinks the time is right.
-  nsCOMPtr<nsIXPConnect> xpc(do_GetService(nsIXPConnect::GetCID()));
+  nsCOMPtr<nsIXPConnect> xpc;
+  if (!gXPCOMShuttingDown)
+    xpc = do_GetService(nsIXPConnect::GetCID());
   if (xpc) {
     PRBool do_gc = mGCOnDestruction && !sGCTimer && sReadyForGC;
 

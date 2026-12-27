@@ -79,11 +79,6 @@ nsMetaCharsetObserver::nsMetaCharsetObserver()
 //-------------------------------------------------------------------------
 nsMetaCharsetObserver::~nsMetaCharsetObserver()
 {
-  // should we release mAlias
-  if (bMetaCharsetObserverStarted == PR_TRUE)  {
-    // call to end the ObserverService
-    End();
-  }
 }
 
 //-------------------------------------------------------------------------

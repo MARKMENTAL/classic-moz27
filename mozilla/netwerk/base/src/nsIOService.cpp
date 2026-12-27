@@ -232,6 +232,7 @@ nsIOService::Init()
     if (observerService) {
         observerService->AddObserver(this, kProfileChangeNetTeardownTopic, PR_TRUE);
         observerService->AddObserver(this, kProfileChangeNetRestoreTopic, PR_TRUE);
+        observerService->AddObserver(this, NS_XPCOM_SHUTDOWN_OBSERVER_ID, PR_TRUE);
     }
     
     return NS_OK;
@@ -247,7 +248,8 @@ nsIOService::~nsIOService()
         temp = NS_STATIC_CAST(nsISupports*, mURLParsers[i]);
         NS_IF_RELEASE(temp);
     }
-    (void)SetOffline(PR_TRUE);
+    if (!mOffline)
+        (void)SetOffline(PR_TRUE);
     if (mFileTransportService)
         (void)mFileTransportService->Shutdown();
 }   
@@ -1025,6 +1027,13 @@ nsIOService::Observe(nsISupports *subject,
             SetOffline(PR_FALSE);
             mOfflineForProfileChange = PR_FALSE;
         }    
+    }
+    else if (!nsCRT::strcmp(topic, NS_XPCOM_SHUTDOWN_OBSERVER_ID)) {
+        if (!mOffline)
+            SetOffline(PR_TRUE);
+
+        // Break circular reference.
+        mProxyService = 0;
     }
     return NS_OK;
 }

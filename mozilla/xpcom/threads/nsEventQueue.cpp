@@ -62,6 +62,8 @@ static PRThread *gEventQueueLogThread = 0;
 static const char gActivatedNotification[] = "nsIEventQueueActivated";
 static const char gDestroyedNotification[] = "nsIEventQueueDestroyed";
 
+extern PRBool gXPCOMShuttingDown;
+
 nsEventQueueImpl::nsEventQueueImpl()
 {
   NS_INIT_REFCNT();
@@ -215,6 +217,9 @@ nsEventQueueImpl::StopAcceptingEvents()
 void
 nsEventQueueImpl::NotifyObservers(const char *aTopic)
 {
+  if (gXPCOMShuttingDown)
+    return;
+
   nsresult rv;
 
   nsCOMPtr<nsIObserverService> os = do_GetService("@mozilla.org/observer-service;1", &rv);
