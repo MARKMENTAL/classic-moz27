@@ -293,7 +293,7 @@ var ClassicChromeTheme = {
     css += rule("checkbox[disabled=\"true\"], radio[disabled=\"true\"]", [
       "color: " + p.disabled + " !important;"
     ]);
-    css += rule(".checkbox-check, .radio-check-box1", [
+    css += rule(".checkbox-check, .radio-check-box1, .listcell-check", [
       "-moz-appearance: none !important;",
       "background-color: " + p.field + " !important;",
       "border-top-color: " + p.shadow + " !important;",
@@ -372,6 +372,10 @@ var ClassicChromeTheme = {
       "background-color: " + p.face + " !important;",
       "color: " + p.text + " !important;",
       "border-color: " + p.shadow + " !important;"
+    ]);
+    css += rule("toolbargrippy:hover", [
+      "background-color: " + p.hover + " !important;",
+      "color: " + p.hoverText + " !important;"
     ]);
     css += rule("toolbarseparator", [
       "border-left-color: " + p.shadow + " !important;",
@@ -462,9 +466,11 @@ var ClassicChromeTheme = {
       "-moz-border-bottom-colors: " + p.highlight + " " + p.light + " !important;",
       "-moz-border-left-colors: " + p.shadow + " " + p.dark + " !important;"
     ]);
-    css += rule("html|*.textbox-input, html|*.textbox-textarea", [
+    css += rule("html|*.textbox-input, html|*.textbox-textarea, html|*.menulist-editable-input", [
+      "-moz-appearance: none !important;",
       "background-color: " + p.field + " !important;",
-      "color: " + p.fieldText + " !important;"
+      "color: " + p.fieldText + " !important;",
+      "border: none !important;"
     ]);
     css += rule("textbox[readonly=\"true\"], textbox[disabled=\"true\"]", [
       "background-color: " + p.alt + " !important;",
@@ -623,6 +629,77 @@ var ClassicChromeTheme = {
       "border-color: " + p.shadow + " !important;"
     ]);
 
+    css += rule("splitter", [
+      "background-color: " + p.face + " !important;",
+      "-moz-border-top-colors: " + p.highlight + " " + p.light + " !important;",
+      "-moz-border-right-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: " + p.highlight + " " + p.light + " !important;"
+    ]);
+    css += rule("splitter[orient=\"vertical\"]", [
+      "-moz-border-top-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-right-colors: " + p.light + " " + p.highlight + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: " + p.light + " " + p.highlight + " !important;"
+    ]);
+    css += rule("grippy", [
+      "border-top-color: " + p.shadow + " !important;",
+      "border-bottom-color: " + p.shadow + " !important;"
+    ]);
+    css += rule("splitter[orient=\"vertical\"] > grippy", [
+      "border-left-color: " + p.shadow + " !important;",
+      "border-right-color: " + p.shadow + " !important;"
+    ]);
+    css += rule("grippy:hover", [
+      "background-color: " + p.hover + " !important;"
+    ]);
+    css += rule("colorpicker[type=\"button\"]", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "-moz-border-top-colors: " + p.light + " " + p.highlight + " !important;",
+      "-moz-border-right-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: " + p.light + " " + p.highlight + " !important;"
+    ]);
+    css += rule("colorpicker[type=\"button\"]:focus, colorpicker[type=\"button\"][open=\"true\"]", [
+      "background-color: " + p.hover + " !important;",
+      "color: " + p.hoverText + " !important;"
+    ]);
+    css += rule(".colorpickertile", [
+      "border-left-color: " + p.shadow + " !important;",
+      "border-top-color: " + p.shadow + " !important;",
+      "border-right-color: " + p.highlight + " !important;",
+      "border-bottom-color: " + p.highlight + " !important;"
+    ]);
+    css += rule(".autocomplete-search-box", [
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "border-top-color: " + p.shadow + " !important;"
+    ]);
+    css += rule(".autocomplete-search-engine[menuactive=\"true\"]", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;"
+    ]);
+    css += rule(".autocomplete-treebody:-moz-tree-cell-text(comment)", [
+      "color: " + p.disabled + " !important;"
+    ]);
+    css += rule(".iframe-panel", [
+      "border-left-color: " + p.highlight + " !important;",
+      "border-bottom-color: " + p.shadow + " !important;",
+      "border-right-color: " + p.shadow + " !important;"
+    ]);
+    css += rule("#content", [
+      "border-top-color: " + p.dark + " !important;",
+      "border-bottom-color: " + p.light + " !important;",
+      "-moz-border-left-colors: " + p.shadow + " " + p.dark + " !important;"
+    ]);
+    css += rule(".tabs-left, .tabs-right", [
+      "-moz-border-bottom-colors: " + p.highlight + " " + p.light + " !important;"
+    ]);
+
+    css += this._buildScrollbarCSS(aPreset, "", rule);
+    css += this._buildHTMLFormCSS(aPreset, "html|");
     css += rule("tooltip", [
       "-moz-appearance: none !important;",
       "background-color: " + p.primary + " !important;",
@@ -633,14 +710,84 @@ var ClassicChromeTheme = {
     return css;
   },
 
-  buildContentCSS: function(aPreset) {
+  _buildScrollbarCSS: function(aPreset, aPrefix, aRule) {
     var p = this.derivePalette(aPreset);
+    var s = aPrefix || "";
+    var css = "";
+    css += aRule(s + "scrollbar", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.alt + " !important;",
+      "background-image: none !important;",
+      "border-color: " + p.shadow + " !important;"
+    ]);
+    css += aRule(s + "slider", [
+      "background-color: " + p.alt + " !important;",
+      "background-image: none !important;"
+    ]);
+    css += aRule(s + "thumb", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.face + " !important;",
+      "border-style: solid !important;",
+      "border-width: 2px !important;",
+      "-moz-border-top-colors: " + p.light + " " + p.highlight + " !important;",
+      "-moz-border-right-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: " + p.light + " " + p.highlight + " !important;"
+    ]);
+    css += aRule(s + "thumb:hover", [
+      "background-color: " + p.hover + " !important;"
+    ]);
+    css += aRule(s + "thumb:active", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;"
+    ]);
+    css += aRule(s + "gripper", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.accent + " !important;",
+      "min-width: 4px !important;",
+      "min-height: 24px !important;"
+    ]);
+    css += aRule(s + "thumb[orient=\"horizontal\"] > " + s + "gripper", [
+      "min-width: 24px !important;",
+      "min-height: 4px !important;"
+    ]);
+    css += aRule(s + "scrollbarbutton", [
+      "-moz-appearance: none !important;",
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "-moz-border-top-colors: " + p.light + " " + p.highlight + " !important;",
+      "-moz-border-right-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-bottom-colors: " + p.dark + " " + p.shadow + " !important;",
+      "-moz-border-left-colors: " + p.light + " " + p.highlight + " !important;"
+    ]);
+    css += aRule(s + "scrollbarbutton:hover", [
+      "background-color: " + p.hover + " !important;",
+      "color: " + p.hoverText + " !important;"
+    ]);
+    css += aRule(s + "scrollbarbutton:hover:active", [
+      "background-color: " + p.accent + " !important;",
+      "color: " + p.accentText + " !important;",
+      "-moz-border-top-colors: " + p.shadow + " " + p.accentPressed + " !important;",
+      "-moz-border-right-colors: " + p.highlight + " " + p.accentHover + " !important;",
+      "-moz-border-bottom-colors: " + p.highlight + " " + p.accentHover + " !important;",
+      "-moz-border-left-colors: " + p.shadow + " " + p.accentPressed + " !important;"
+    ]);
+    return css;
+  },
+
+  _buildHTMLFormCSS: function(aPreset, aPrefix) {
+    var p = this.derivePalette(aPreset);
+    var h = aPrefix || "";
+    var i = h + "input";
+    var t = h + "textarea";
+    var b = h + "button";
+    var s = h + "select";
+    var o = h + "option";
     function rule(aSelector, aDeclarations) {
       return aSelector + " {\n  " + aDeclarations.join("\n  ") + "\n}\n";
     }
-    var css = "@namespace url(\"http://www.w3.org/1999/xhtml\");\n";
-    css += "/* ClassicMoz27 Classic page form controls: " + aPreset.id + " */\n";
-    css += rule("input, textarea", [
+    var css = "";
+    css += rule(i + ", " + t, [
       "-moz-appearance: none !important;",
       "background-color: " + p.field + " !important;",
       "color: " + p.fieldText + " !important;",
@@ -651,11 +798,11 @@ var ClassicChromeTheme = {
       "border-bottom-color: " + p.highlight + " !important;",
       "border-left-color: " + p.shadow + " !important;"
     ]);
-    css += rule("input:focus, textarea:focus, select:focus", [
+    css += rule(i + ":focus, " + t + ":focus, " + s + ":focus", [
       "border-color: " + p.accent + " !important;",
       "outline-color: " + p.accent + " !important;"
     ]);
-    css += rule("button, input[type=\"button\"], input[type=\"submit\"], input[type=\"reset\"]", [
+    css += rule(b + ", " + i + "[type=\"button\"], " + i + "[type=\"submit\"], " + i + "[type=\"reset\"]", [
       "-moz-appearance: none !important;",
       "background-color: " + p.face + " !important;",
       "color: " + p.text + " !important;",
@@ -666,15 +813,15 @@ var ClassicChromeTheme = {
       "-moz-border-bottom-colors: transparent " + p.dark + " " + p.shadow + " !important;",
       "-moz-border-left-colors: transparent " + p.highlight + " " + p.light + " !important;"
     ]);
-    css += rule("button:hover, input[type=\"button\"]:hover, input[type=\"submit\"]:hover, input[type=\"reset\"]:hover", [
+    css += rule(b + ":hover, " + i + "[type=\"button\"]:hover, " + i + "[type=\"submit\"]:hover, " + i + "[type=\"reset\"]:hover", [
       "background-color: " + p.hover + " !important;",
       "color: " + p.hoverText + " !important;"
     ]);
-    css += rule("button:hover:active, input[type=\"button\"]:hover:active, input[type=\"submit\"]:hover:active, input[type=\"reset\"]:hover:active", [
+    css += rule(b + ":hover:active, " + i + "[type=\"button\"]:hover:active, " + i + "[type=\"submit\"]:hover:active, " + i + "[type=\"reset\"]:hover:active", [
       "background-color: " + p.accent + " !important;",
       "color: " + p.accentText + " !important;"
     ]);
-    css += rule("input[type=\"checkbox\"], input[type=\"radio\"]", [
+    css += rule(i + "[type=\"checkbox\"], " + i + "[type=\"radio\"]", [
       "-moz-appearance: none !important;",
       "background-color: " + p.field + " !important;",
       "background-repeat: no-repeat !important;",
@@ -690,22 +837,22 @@ var ClassicChromeTheme = {
       "width: 13px !important;",
       "height: 13px !important;"
     ]);
-    css += rule("input[type=\"radio\"]", [
+    css += rule(i + "[type=\"radio\"]", [
       "-moz-border-radius: 50% !important;"
     ]);
-    css += rule("input[type=\"checkbox\"]:checked", [
+    css += rule(i + "[type=\"checkbox\"]:checked", [
       "background-image: url(\"chrome://forms/skin/cbox-check.gif\") !important;"
     ]);
-    css += rule("input[type=\"checkbox\"]:checked:disabled", [
+    css += rule(i + "[type=\"checkbox\"]:checked:disabled", [
       "background-image: url(\"chrome://forms/skin/cbox-check-dis.gif\") !important;"
     ]);
-    css += rule("input[type=\"radio\"]:checked", [
+    css += rule(i + "[type=\"radio\"]:checked", [
       "background-image: url(\"chrome://forms/skin/radio-check.gif\") !important;"
     ]);
-    css += rule("input[type=\"radio\"]:checked:disabled", [
+    css += rule(i + "[type=\"radio\"]:checked:disabled", [
       "background-image: url(\"chrome://forms/skin/radio-check-dis.gif\") !important;"
     ]);
-    css += rule("select", [
+    css += rule(s, [
       "-moz-appearance: none !important;",
       "background-color: " + p.field + " !important;",
       "color: " + p.fieldText + " !important;",
@@ -716,16 +863,16 @@ var ClassicChromeTheme = {
       "border-bottom-color: " + p.highlight + " !important;",
       "border-left-color: " + p.shadow + " !important;"
     ]);
-    css += rule("select > input[type=\"button\"]", [
+    css += rule(s + " > " + i + "[type=\"button\"]", [
       "-moz-appearance: none !important;",
       "background-color: " + p.face + " !important;",
       "color: " + p.text + " !important;"
     ]);
-    css += rule("option", [
+    css += rule(o, [
       "background-color: " + p.field + " !important;",
       "color: " + p.fieldText + " !important;"
     ]);
-    css += rule("option:checked", [
+    css += rule(o + ":checked", [
       "background-color: " + p.accent + " !important;",
       "color: " + p.accentText + " !important;"
     ]);
@@ -734,10 +881,58 @@ var ClassicChromeTheme = {
       "color: " + p.fieldText + " !important;",
       "border-color: " + p.dark + " !important;"
     ]);
-    css += rule("input:disabled, textarea:disabled, select:disabled, button:disabled, input[type=\"button\"]:disabled, input[type=\"submit\"]:disabled, input[type=\"reset\"]:disabled", [
+    var f = i + "[type=\"file\"]";
+    css += rule(f, [
+      "background-color: " + p.face + " !important;",
+      "color: " + p.text + " !important;",
+      "border-top-color: " + p.highlight + " !important;",
+      "border-right-color: " + p.dark + " !important;",
+      "border-bottom-color: " + p.dark + " !important;",
+      "border-left-color: " + p.highlight + " !important;",
+      "-moz-border-top-colors: " + p.shadow + " " + p.dark + " !important;",
+      "-moz-border-right-colors: " + p.highlight + " " + p.light + " !important;",
+      "-moz-border-bottom-colors: " + p.highlight + " " + p.light + " !important;",
+      "-moz-border-left-colors: " + p.shadow + " " + p.dark + " !important;"
+    ]);
+    css += rule(f + ":hover", [
+      "background-color: " + p.hover + " !important;",
+      "color: " + p.hoverText + " !important;"
+    ]);
+    css += rule(f + " > " + i + "[type=\"text\"]", [
+      "background-color: " + p.field + " !important;",
+      "color: " + p.fieldText + " !important;",
+      "border-top-color: " + p.shadow + " !important;",
+      "border-right-color: " + p.highlight + " !important;",
+      "border-bottom-color: " + p.highlight + " !important;",
+      "border-left-color: " + p.shadow + " !important;"
+    ]);
+    css += rule(f + ":disabled > " + i + "[type=\"text\"]", [
       "background-color: " + p.alt + " !important;",
       "color: " + p.disabled + " !important;"
     ]);
+    css += rule(i + "[type=\"image\"]", [
+      "-moz-appearance: none !important;",
+      "background-color: transparent !important;",
+      "color: inherit !important;",
+      "border-style: none !important;",
+      "border-width: 0px !important;"
+    ]);
+    css += rule(i + ":disabled, " + t + ":disabled, " + s + ":disabled, " + b + ":disabled, " + i + "[type=\"button\"]:disabled, " + i + "[type=\"submit\"]:disabled, " + i + "[type=\"reset\"]:disabled, " + f + ":disabled, " + f + ":disabled:hover", [
+      "background-color: " + p.alt + " !important;",
+      "color: " + p.disabled + " !important;"
+    ]);
+    return css;
+  },
+
+  buildContentCSS: function(aPreset) {
+    function rule(aSelector, aDeclarations) {
+      return aSelector + " {\n  " + aDeclarations.join("\n  ") + "\n}\n";
+    }
+    var css = "@namespace url(\"http://www.w3.org/1999/xhtml\");\n";
+    css += "@namespace xul url(\"http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul\");\n";
+    css += "/* ClassicMoz27 Classic page form controls: " + aPreset.id + " */\n";
+    css += this._buildHTMLFormCSS(aPreset, "");
+    css += this._buildScrollbarCSS(aPreset, "xul|", rule);
     return css;
   },
 
@@ -787,6 +982,15 @@ var ClassicChromeTheme = {
     if (!aDocument || !aDocument.documentElement)
       return;
     var style = aDocument.getElementById("classic-chrome-theme-content-style");
+    var inputs = aDocument.getElementsByTagName("input");
+    for (var i = 0; i < inputs.length; ++i) {
+      if (inputs[i].getAttribute("type") == "file") {
+        if (aCSS)
+          inputs[i].setAttribute("classic-chrome-theme-file", "true");
+        else
+          inputs[i].removeAttribute("classic-chrome-theme-file");
+      }
+    }
     if (!aCSS) {
       if (style && style.parentNode)
         style.parentNode.removeChild(style);
