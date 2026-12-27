@@ -130,9 +130,8 @@ class nsScrollbar : public nsCommonWidget,
 
  private:
   enum PaintMode {
-    PAINT_NATIVE = 0,
-    PAINT_CUSTOM = 1,
-    PAINT_SYSTEM = 2
+    PAINT_CUSTOM = 0,
+    PAINT_SYSTEM = 1
   };
   enum PaletteIndex {
     COLOR_FACE = 0,

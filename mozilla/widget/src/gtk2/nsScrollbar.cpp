@@ -208,7 +208,7 @@ nsScrollbar::nsScrollbar(PRBool aIsVertical)
 
   mWidget     = nsnull;
   mAdjustment = nsnull;
-  mPaintMode = PAINT_NATIVE;
+  mPaintMode = PAINT_SYSTEM;
   mPalettePrefRegistered = PR_FALSE;
   memset(mColors, 0, sizeof(mColors));
 }
@@ -662,7 +662,7 @@ nsScrollbar::NativeCreate(nsIWidget        *aParent,
 void
 nsScrollbar::LoadPalette(void)
 {
-  mPaintMode = PAINT_NATIVE;
+  mPaintMode = PAINT_SYSTEM;
   nsCOMPtr<nsIPref> prefs = do_GetService(NS_PREF_CONTRACTID);
   if (!prefs)
     return;
@@ -675,7 +675,7 @@ nsScrollbar::LoadPalette(void)
 void
 nsScrollbar::ApplyPalette(const char *aValue)
 {
-  mPaintMode = PAINT_NATIVE;
+  mPaintMode = PAINT_SYSTEM;
   if (!aValue || !*aValue)
     return;
 
@@ -719,7 +719,7 @@ void
 nsScrollbar::PaintThemedScrollbar(GdkEventExpose *aEvent)
 {
   (void)aEvent;
-  if (!mWidget || !mWidget->window || mPaintMode == PAINT_NATIVE)
+  if (!mWidget || !mWidget->window)
     return;
 
   GdkColor colors[COLOR_COUNT];
