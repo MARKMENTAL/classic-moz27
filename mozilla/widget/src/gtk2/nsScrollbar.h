@@ -36,6 +36,8 @@
 #include "nsBaseWidget.h"
 #include "nsIScrollbar.h"
 
+#include <gdk/gdkcolor.h>
+#include <gdk/gdkevents.h>
 #include <gtk/gtkwidget.h>
 
 #include "nsCommonWidget.h"
@@ -123,9 +125,35 @@ class nsScrollbar : public nsCommonWidget,
 
   // Callbacks
   void OnValueChanged(void);
+  void OnPaletteChanged(void);
+  void PaintThemedScrollbar(GdkEventExpose *aEvent);
 
  private:
+  enum PaintMode {
+    PAINT_NATIVE = 0,
+    PAINT_CUSTOM = 1,
+    PAINT_SYSTEM = 2
+  };
+  enum PaletteIndex {
+    COLOR_FACE = 0,
+    COLOR_ALT,
+    COLOR_TEXT,
+    COLOR_LIGHT,
+    COLOR_HIGHLIGHT,
+    COLOR_DARK,
+    COLOR_SHADOW,
+    COLOR_ACCENT,
+    COLOR_ACCENT_TEXT,
+    COLOR_COUNT
+  };
+
+  void LoadPalette(void) ;
+  void ApplyPalette(const char *aValue);
+
   GtkWidget      *mWidget;
   GtkOrientation  mOrientation;
   GtkAdjustment  *mAdjustment;
+  GdkColor        mColors[COLOR_COUNT];
+  PaintMode       mPaintMode;
+  PRBool          mPalettePrefRegistered;
 };

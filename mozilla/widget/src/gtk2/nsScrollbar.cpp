@@ -38,9 +38,166 @@
 #include <gdk/gdkx.h>
 #include <gtk/gtkhscrollbar.h>
 #include <gtk/gtkvscrollbar.h>
+#include <gtk/gtkrange.h>
+#include <string.h>
+#include "nsCOMPtr.h"
+#include "nsIPref.h"
+#include "nsIServiceManager.h"
+#include "nsString.h"
+
+static const char kNativeScrollbarPalettePref[] =
+  "browser.chrome.classic.nativeScrollbarPalette";
 
 /* callbacks from widgets */
 static void value_changed_cb (GtkAdjustment *adjustment, gpointer data);
+static int PR_CALLBACK palette_pref_changed_cb (const char *aPref, void *aClosure);
+static gboolean palette_expose_cb (GtkWidget *aWidget, GdkEventExpose *aEvent,
+                                   gpointer aClosure);
+
+static PRInt32 HexValue(char aChar)
+{
+  if (aChar >= '0' && aChar <= '9')
+    return aChar - '0';
+  if (aChar >= 'a' && aChar <= 'f')
+    return aChar - 'a' + 10;
+  if (aChar >= 'A' && aChar <= 'F')
+    return aChar - 'A' + 10;
+  return -1;
+}
+
+static PRBool ParsePaletteColor(const char *&aCursor, GdkColor &aColor)
+{
+  const char *p = aCursor;
+  if (*p == '|')
+    ++p;
+  if (*p != '#' || p[1] == '\0' || p[2] == '\0' || p[3] == '\0' ||
+      p[4] == '\0' || p[5] == '\0' || p[6] == '\0')
+    return PR_FALSE;
+  PRInt32 r1 = HexValue(p[1]), r2 = HexValue(p[2]);
+  PRInt32 g1 = HexValue(p[3]), g2 = HexValue(p[4]);
+  PRInt32 b1 = HexValue(p[5]), b2 = HexValue(p[6]);
+  if (r1 < 0 || r2 < 0 || g1 < 0 || g2 < 0 || b1 < 0 || b2 < 0)
+    return PR_FALSE;
+  aColor.red = (guint16)((r1 << 4 | r2) * 0x101);
+  aColor.green = (guint16)((g1 << 4 | g2) * 0x101);
+  aColor.blue = (guint16)((b1 << 4 | b2) * 0x101);
+  aCursor = p + 7;
+  return PR_TRUE;
+}
+
+static PRBool SameColor(const GdkColor &aA, const GdkColor &aB)
+{
+  return aA.red == aB.red && aA.green == aB.green && aA.blue == aB.blue;
+}
+
+static GdkColor MixColor(const GdkColor &aA, const GdkColor &aB, float aAmount)
+{
+  GdkColor result;
+  result.pixel = 0;
+  result.red = (guint16)(aA.red + (aB.red - aA.red) * aAmount);
+  result.green = (guint16)(aA.green + (aB.green - aA.green) * aAmount);
+  result.blue = (guint16)(aA.blue + (aB.blue - aA.blue) * aAmount);
+  return result;
+}
+
+static void SetColor(GdkGC *aGC, const GdkColor &aColor)
+{
+  gdk_gc_set_rgb_fg_color(aGC, &aColor);
+}
+
+static void FillRect(GdkDrawable *aDrawable, GdkGC *aGC,
+                     const GdkColor &aColor,
+                     PRInt32 aX, PRInt32 aY, PRInt32 aW, PRInt32 aH)
+{
+  if (aW <= 0 || aH <= 0)
+    return;
+  SetColor(aGC, aColor);
+  gdk_draw_rectangle(aDrawable, aGC, TRUE, aX, aY, aW, aH);
+}
+
+static void DrawBeveledRect(GdkDrawable *aDrawable, GdkGC *aGC,
+                            const GdkColor &aFace,
+                            const GdkColor &aOuterTL,
+                            const GdkColor &aInnerTL,
+                            const GdkColor &aOuterBR,
+                            const GdkColor &aInnerBR,
+                            PRInt32 aX, PRInt32 aY, PRInt32 aW, PRInt32 aH)
+{
+  if (aW <= 0 || aH <= 0)
+    return;
+  FillRect(aDrawable, aGC, aFace, aX, aY, aW, aH);
+  if (aW < 3 || aH < 3)
+    return;
+
+  SetColor(aGC, aOuterTL);
+  gdk_draw_line(aDrawable, aGC, aX, aY, aX + aW - 1, aY);
+  gdk_draw_line(aDrawable, aGC, aX, aY, aX, aY + aH - 1);
+
+  SetColor(aGC, aOuterBR);
+  gdk_draw_line(aDrawable, aGC, aX + aW - 1, aY, aX + aW - 1, aY + aH - 1);
+  gdk_draw_line(aDrawable, aGC, aX, aY + aH - 1, aX + aW - 1, aY + aH - 1);
+
+  if (aW > 4 && aH > 4) {
+    SetColor(aGC, aInnerTL);
+    gdk_draw_line(aDrawable, aGC, aX + 1, aY + 1,
+                  aX + aW - 2, aY + 1);
+    gdk_draw_line(aDrawable, aGC, aX + 1, aY + 1,
+                  aX + 1, aY + aH - 2);
+
+    SetColor(aGC, aInnerBR);
+    gdk_draw_line(aDrawable, aGC, aX + aW - 2, aY + 1,
+                  aX + aW - 2, aY + aH - 2);
+    gdk_draw_line(aDrawable, aGC, aX + 1, aY + aH - 2,
+                  aX + aW - 2, aY + aH - 2);
+  }
+}
+
+static void DrawArrow(GdkDrawable *aDrawable, GdkGC *aGC,
+                      const GdkColor &aColor, GtkOrientation aOrientation,
+                      PRBool aForward,
+                      PRInt32 aX, PRInt32 aY, PRInt32 aW, PRInt32 aH)
+{
+  if (aW < 6 || aH < 6)
+    return;
+  GdkPoint points[3];
+  PRInt32 cx = aX + aW / 2;
+  PRInt32 cy = aY + aH / 2;
+  if (aOrientation == GTK_ORIENTATION_VERTICAL) {
+    PRInt32 halfW = aW / 5;
+    if (halfW < 3)
+      halfW = 3;
+    if (halfW > aW / 2 - 1)
+      halfW = aW / 2 - 1;
+    PRInt32 halfH = halfW / 2 + 1;
+    if (aForward) {
+      points[0].x = cx; points[0].y = cy + halfH;
+      points[1].x = cx - halfW; points[1].y = cy - halfH;
+      points[2].x = cx + halfW; points[2].y = cy - halfH;
+    } else {
+      points[0].x = cx; points[0].y = cy - halfH;
+      points[1].x = cx - halfW; points[1].y = cy + halfH;
+      points[2].x = cx + halfW; points[2].y = cy + halfH;
+    }
+  } else {
+    PRInt32 halfH = aH / 5;
+    if (halfH < 3)
+      halfH = 3;
+    if (halfH > aH / 2 - 1)
+      halfH = aH / 2 - 1;
+    PRInt32 halfW = halfH / 2 + 1;
+    if (aForward) {
+      points[0].x = cx + halfW; points[0].y = cy;
+      points[1].x = cx - halfW; points[1].y = cy - halfH;
+      points[2].x = cx - halfW; points[2].y = cy + halfH;
+    } else {
+      points[0].x = cx - halfW; points[0].y = cy;
+      points[1].x = cx + halfW; points[1].y = cy - halfH;
+      points[2].x = cx + halfW; points[2].y = cy + halfH;
+    }
+  }
+  SetColor(aGC, aColor);
+  gdk_draw_polygon(aDrawable, aGC, TRUE, points, 3);
+}
 
 nsScrollbar::nsScrollbar(PRBool aIsVertical)
 {
@@ -51,6 +208,9 @@ nsScrollbar::nsScrollbar(PRBool aIsVertical)
 
   mWidget     = nsnull;
   mAdjustment = nsnull;
+  mPaintMode = PAINT_NATIVE;
+  mPalettePrefRegistered = PR_FALSE;
+  memset(mColors, 0, sizeof(mColors));
 }
 
 nsScrollbar::~nsScrollbar()
@@ -97,6 +257,14 @@ nsScrollbar::Destroy(void)
 
   LOG(("nsScrollbar::Destroy [%p]\n", (void *)this));
   mIsDestroyed = PR_TRUE;
+
+  if (mPalettePrefRegistered) {
+    nsCOMPtr<nsIPref> prefs = do_GetService(NS_PREF_CONTRACTID);
+    if (prefs)
+      prefs->UnregisterCallback(kNativeScrollbarPalettePref,
+                                palette_pref_changed_cb, this);
+    mPalettePrefRegistered = PR_FALSE;
+  }
 
   NativeShow(PR_FALSE);
 
@@ -471,6 +639,16 @@ nsScrollbar::NativeCreate(nsIWidget        *aParent,
   g_signal_connect(G_OBJECT(mAdjustment), "value_changed",
 		   G_CALLBACK(value_changed_cb), this);
 
+  g_signal_connect_after(G_OBJECT(mWidget), "expose_event",
+                         G_CALLBACK(palette_expose_cb), this);
+
+  nsCOMPtr<nsIPref> prefs = do_GetService(NS_PREF_CONTRACTID);
+  if (prefs &&
+      NS_SUCCEEDED(prefs->RegisterCallback(kNativeScrollbarPalettePref,
+                                           palette_pref_changed_cb, this)))
+    mPalettePrefRegistered = PR_TRUE;
+  LoadPalette();
+
   LOG(("nsScrollbar [%p] %s %p %lx\n", (void *)this,
        (mOrientation == GTK_ORIENTATION_VERTICAL)
        ? "vertical" : "horizontal", 
@@ -479,6 +657,206 @@ nsScrollbar::NativeCreate(nsIWidget        *aParent,
        GDK_WINDOW_XWINDOW(parentWindow)));
   
   return NS_OK;
+}
+
+void
+nsScrollbar::LoadPalette(void)
+{
+  mPaintMode = PAINT_NATIVE;
+  nsCOMPtr<nsIPref> prefs = do_GetService(NS_PREF_CONTRACTID);
+  if (!prefs)
+    return;
+  nsXPIDLCString value;
+  if (NS_SUCCEEDED(prefs->GetCharPref(kNativeScrollbarPalettePref,
+                                      getter_Copies(value))))
+    ApplyPalette(value.get());
+}
+
+void
+nsScrollbar::ApplyPalette(const char *aValue)
+{
+  mPaintMode = PAINT_NATIVE;
+  if (!aValue || !*aValue)
+    return;
+
+  if (!strncmp(aValue, "system", 6) &&
+      (aValue[6] == '\0' || aValue[6] == '|')) {
+    mPaintMode = PAINT_SYSTEM;
+    return;
+  }
+
+  const char *bar = strchr(aValue, '|');
+  if (!bar)
+    return;
+
+  GdkColor colors[COLOR_COUNT];
+  const char *p = bar + 1;
+  for (PRInt32 i = 0; i < COLOR_COUNT; ++i) {
+    if (!ParsePaletteColor(p, colors[i]))
+      return;
+    if (i < COLOR_COUNT - 1) {
+      if (*p != '|')
+        return;
+      ++p;
+    }
+  }
+  if (*p != '\0')
+    return;
+
+  memcpy(mColors, colors, sizeof(mColors));
+  mPaintMode = PAINT_CUSTOM;
+}
+
+void
+nsScrollbar::OnPaletteChanged(void)
+{
+  LoadPalette();
+  if (mWidget)
+    gtk_widget_queue_draw(mWidget);
+}
+
+void
+nsScrollbar::PaintThemedScrollbar(GdkEventExpose *aEvent)
+{
+  (void)aEvent;
+  if (!mWidget || !mWidget->window || mPaintMode == PAINT_NATIVE)
+    return;
+
+  GdkColor colors[COLOR_COUNT];
+  if (mPaintMode == PAINT_SYSTEM) {
+    GtkStyle *style = mWidget->style;
+    if (!style)
+      return;
+    colors[COLOR_FACE] = style->bg[GTK_STATE_NORMAL];
+    colors[COLOR_ALT] = style->bg[GTK_STATE_ACTIVE];
+    if (SameColor(colors[COLOR_FACE], colors[COLOR_ALT]))
+      colors[COLOR_ALT] = MixColor(colors[COLOR_FACE],
+                                   style->fg[GTK_STATE_NORMAL], 0.12f);
+    colors[COLOR_TEXT] = style->fg[GTK_STATE_NORMAL];
+    colors[COLOR_LIGHT] = style->light[GTK_STATE_NORMAL];
+    colors[COLOR_HIGHLIGHT] = style->light[GTK_STATE_NORMAL];
+    colors[COLOR_DARK] = style->dark[GTK_STATE_NORMAL];
+    colors[COLOR_SHADOW] = style->dark[GTK_STATE_NORMAL];
+    colors[COLOR_ACCENT] = style->bg[GTK_STATE_SELECTED];
+    colors[COLOR_ACCENT_TEXT] = style->fg[GTK_STATE_SELECTED];
+  } else {
+    memcpy(colors, mColors, sizeof(colors));
+  }
+
+  GdkGC *gc = gdk_gc_new(mWidget->window);
+  if (!gc)
+    return;
+
+  PRInt32 ox = GTK_WIDGET_NO_WINDOW(mWidget) ? mWidget->allocation.x : 0;
+  PRInt32 oy = GTK_WIDGET_NO_WINDOW(mWidget) ? mWidget->allocation.y : 0;
+  PRInt32 w = mWidget->allocation.width;
+  PRInt32 h = mWidget->allocation.height;
+  if (w <= 0 || h <= 0) {
+    g_object_unref(gc);
+    return;
+  }
+
+  GtkRange *range = GTK_RANGE(mWidget);
+  PRBool vertical = (mOrientation == GTK_ORIENTATION_VERTICAL);
+  PRInt32 total = vertical ? h : w;
+  PRInt32 stepper = vertical ? w : h;
+  if (stepper * 2 > total)
+    stepper = total / 2;
+  PRBool startStepper = range->has_stepper_a || range->has_stepper_b;
+  PRBool endStepper = range->has_stepper_c || range->has_stepper_d;
+  PRInt32 trackStart = startStepper ? stepper : 0;
+  PRInt32 trackEnd = total - (endStepper ? stepper : 0);
+  if (trackEnd <= trackStart) {
+    trackStart = 0;
+    trackEnd = total;
+  }
+
+  FillRect(mWidget->window, gc, colors[COLOR_ALT],
+           ox, oy, w, h);
+
+  if (vertical) {
+    if (startStepper) {
+      DrawBeveledRect(mWidget->window, gc, colors[COLOR_FACE],
+                      colors[COLOR_LIGHT], colors[COLOR_HIGHLIGHT],
+                      colors[COLOR_DARK], colors[COLOR_SHADOW],
+                      ox, oy, w, stepper);
+      DrawArrow(mWidget->window, gc, colors[COLOR_TEXT],
+                mOrientation, FALSE, ox, oy, w, stepper);
+    }
+    if (endStepper) {
+      DrawBeveledRect(mWidget->window, gc, colors[COLOR_FACE],
+                      colors[COLOR_LIGHT], colors[COLOR_HIGHLIGHT],
+                      colors[COLOR_DARK], colors[COLOR_SHADOW],
+                      ox, oy + h - stepper, w, stepper);
+      DrawArrow(mWidget->window, gc, colors[COLOR_TEXT],
+                mOrientation, TRUE, ox, oy + h - stepper, w, stepper);
+    }
+  } else {
+    if (startStepper) {
+      DrawBeveledRect(mWidget->window, gc, colors[COLOR_FACE],
+                      colors[COLOR_LIGHT], colors[COLOR_HIGHLIGHT],
+                      colors[COLOR_DARK], colors[COLOR_SHADOW],
+                      ox, oy, stepper, h);
+      DrawArrow(mWidget->window, gc, colors[COLOR_TEXT],
+                mOrientation, FALSE, ox, oy, stepper, h);
+    }
+    if (endStepper) {
+      DrawBeveledRect(mWidget->window, gc, colors[COLOR_FACE],
+                      colors[COLOR_LIGHT], colors[COLOR_HIGHLIGHT],
+                      colors[COLOR_DARK], colors[COLOR_SHADOW],
+                      ox + w - stepper, oy, stepper, h);
+      DrawArrow(mWidget->window, gc, colors[COLOR_TEXT],
+                mOrientation, TRUE, ox + w - stepper, oy, stepper, h);
+    }
+  }
+
+  PRInt32 thumbStart = range->slider_start;
+  PRInt32 thumbEnd = range->slider_end;
+  if (thumbStart < trackStart)
+    thumbStart = trackStart;
+  if (thumbEnd > trackEnd)
+    thumbEnd = trackEnd;
+  if (thumbEnd <= thumbStart) {
+    if (!mAdjustment) {
+      g_object_unref(gc);
+      return;
+    }
+    gdouble rangeVal = mAdjustment->upper - mAdjustment->lower;
+    if (rangeVal <= 0 || mAdjustment->page_size <= 0) {
+      g_object_unref(gc);
+      return;
+    }
+    PRInt32 trackLen = trackEnd - trackStart;
+    PRInt32 thumbLen = (PRInt32)((mAdjustment->page_size / rangeVal) *
+                                 trackLen);
+    PRInt32 minThumb = trackLen < 16 ? trackLen : 16;
+    if (thumbLen < minThumb)
+      thumbLen = minThumb;
+    if (thumbLen > trackLen)
+      thumbLen = trackLen;
+    gdouble pos = (mAdjustment->value - mAdjustment->lower) / rangeVal;
+    if (pos < 0)
+      pos = 0;
+    else if (pos > 1)
+      pos = 1;
+    PRInt32 maxStart = trackEnd - thumbLen;
+    thumbStart = trackStart + (PRInt32)(pos * (maxStart - trackStart));
+    thumbEnd = thumbStart + thumbLen;
+  }
+
+  if (vertical) {
+    DrawBeveledRect(mWidget->window, gc, colors[COLOR_FACE],
+                    colors[COLOR_LIGHT], colors[COLOR_HIGHLIGHT],
+                    colors[COLOR_DARK], colors[COLOR_SHADOW],
+                    ox, oy + thumbStart, w, thumbEnd - thumbStart);
+  } else {
+    DrawBeveledRect(mWidget->window, gc, colors[COLOR_FACE],
+                    colors[COLOR_LIGHT], colors[COLOR_HIGHLIGHT],
+                    colors[COLOR_DARK], colors[COLOR_SHADOW],
+                    ox + thumbStart, oy, thumbEnd - thumbStart, h);
+  }
+
+  g_object_unref(gc);
 }
 
 void
@@ -541,4 +919,25 @@ value_changed_cb (GtkAdjustment *adjustment, gpointer data)
   nsScrollbar *scrollbar = NS_STATIC_CAST(nsScrollbar *, data);
 
   scrollbar->OnValueChanged();
+}
+
+/* static */
+int PR_CALLBACK
+palette_pref_changed_cb (const char *aPref, void *aClosure)
+{
+  nsScrollbar *scrollbar = NS_STATIC_CAST(nsScrollbar *, aClosure);
+  if (scrollbar)
+    scrollbar->OnPaletteChanged();
+  return 0;
+}
+
+/* static */
+gboolean
+palette_expose_cb (GtkWidget *aWidget, GdkEventExpose *aEvent,
+                   gpointer aClosure)
+{
+  nsScrollbar *scrollbar = NS_STATIC_CAST(nsScrollbar *, aClosure);
+  if (scrollbar)
+    scrollbar->PaintThemedScrollbar(aEvent);
+  return FALSE;
 }

@@ -35,6 +35,7 @@ REQUIRES	= xpcom \
 		  gfx \
 		  dom \
 		  uconv \
+		  pref \
 		  $(NULL)
 
 CSRCS		= \
