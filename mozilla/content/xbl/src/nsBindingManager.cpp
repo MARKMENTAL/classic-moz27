@@ -1214,6 +1214,22 @@ nsBindingManager::UseDocumentRules(nsIContent* aContent, PRBool* aResult)
   nsCOMPtr<nsIContent> parent;
   GetOutermostStyleScope(aContent, getter_AddRefs(parent));
   *aResult = !parent;
+
+  if (parent) {
+    nsCOMPtr<nsIContent> bindingParent;
+    parent->GetBindingParent(getter_AddRefs(bindingParent));
+    if (bindingParent.get() == parent.get()) {
+      nsCOMPtr<nsIDocument> doc;
+      aContent->GetDocument(*getter_AddRefs(doc));
+      nsCOMPtr<nsIContent> root;
+      if (doc)
+        doc->GetRootContent(getter_AddRefs(root));
+      if (root &&
+          root->HasAttr(kNameSpaceID_None, nsHTMLAtoms::classicChromeTheme))
+        *aResult = PR_TRUE;
+    }
+  }
+
   return NS_OK;
 }
 
