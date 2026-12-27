@@ -277,7 +277,7 @@ input[type="file"] > input[type="button"] {
   height: inherit;
 }
 
-input[classic-chrome-theme-file] > input[type="button"] {
+html[classic-chrome-theme] input[type="file"] > input[type="button"] {
   -moz-appearance: none !important;
   background-color: inherit !important;
   color: inherit !important;

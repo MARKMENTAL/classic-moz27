@@ -942,10 +942,14 @@ var ClassicChromeTheme = {
     var doc = aWindow.document;
     var style = doc.getElementById("classic-chrome-theme-style");
     if (!aCSS) {
+      if (doc.documentElement)
+        doc.documentElement.removeAttribute("classic-chrome-theme");
       if (style && style.parentNode)
         style.parentNode.removeChild(style);
       return;
     }
+    if (doc.documentElement)
+      doc.documentElement.setAttribute("classic-chrome-theme", "true");
     if (!style) {
       style = doc.createElementNS("http://www.w3.org/1999/xhtml", "style");
       style.setAttribute("type", "text/css");
@@ -982,20 +986,13 @@ var ClassicChromeTheme = {
     if (!aDocument || !aDocument.documentElement)
       return;
     var style = aDocument.getElementById("classic-chrome-theme-content-style");
-    var inputs = aDocument.getElementsByTagName("input");
-    for (var i = 0; i < inputs.length; ++i) {
-      if (inputs[i].getAttribute("type") == "file") {
-        if (aCSS)
-          inputs[i].setAttribute("classic-chrome-theme-file", "true");
-        else
-          inputs[i].removeAttribute("classic-chrome-theme-file");
-      }
-    }
     if (!aCSS) {
+      aDocument.documentElement.removeAttribute("classic-chrome-theme");
       if (style && style.parentNode)
         style.parentNode.removeChild(style);
       return;
     }
+    aDocument.documentElement.setAttribute("classic-chrome-theme", "true");
     if (!style) {
       style = aDocument.createElement("style");
       style.setAttribute("type", "text/css");
