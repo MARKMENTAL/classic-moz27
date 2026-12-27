@@ -347,6 +347,12 @@ nsMenuFrame::DestroyPopupFrames(nsIPresContext* aPresContext)
 NS_IMETHODIMP
 nsMenuFrame::Destroy(nsIPresContext* aPresContext)
 {
+  // Don't leave a pending timer callback pointing at this frame.
+  if (mOpenTimer) {
+    mOpenTimer->Cancel();
+    mOpenTimer = nsnull;
+  }
+
   DestroyPopupFrames(aPresContext);
   return nsBoxFrame::Destroy(aPresContext);
 }
@@ -1323,6 +1329,9 @@ nsMenuFrame::Notify(nsITimer* aTimer)
 {
   // Our timer has fired.
   if (aTimer == mOpenTimer.get()) {
+    // Clear the timer before opening the menu, since opening it can
+    // synchronously process events that clear mOpenTimer.
+    mOpenTimer = nsnull;
     if (!mMenuOpen && mMenuParent) {
       nsAutoString active;
       mContent->GetAttr(kNameSpaceID_None, nsXULAtoms::menuactive, active);
@@ -1333,11 +1342,7 @@ nsMenuFrame::Notify(nsITimer* aTimer)
         OpenMenu(PR_TRUE);
       }
     }
-    mOpenTimer->Cancel();
-    mOpenTimer = nsnull;
   }
-  
-  mOpenTimer = nsnull;
 }
 
 PRBool 
