@@ -57,6 +57,8 @@
 #include "mozJSSubScriptLoader.h"
 #endif
 
+extern PRBool gXPCOMShuttingDown;
+
 // For reporting errors with the console service
 #include "nsIScriptError.h"
 #include "nsIConsoleService.h"
@@ -393,6 +395,7 @@ BackstagePass::NewResolve(nsIXPConnectWrappedNative *wrapper,
 mozJSComponentLoader::mozJSComponentLoader()
     : mCompMgr(nsnull),
       mRuntime(nsnull),
+      mContext(nsnull),
       mModules(nsnull),
       mGlobals(nsnull),
       mXPCOMKey(0),
@@ -415,31 +418,22 @@ UnloadAndReleaseModules(PLHashEntry *he, PRIntn i, void *arg)
 {
     nsIModule *module = NS_STATIC_CAST(nsIModule *, he->value);
     nsIComponentManager *mgr = NS_STATIC_CAST(nsIComponentManager *, arg);
-    PRBool canUnload;
-    if (NS_SUCCEEDED(module->CanUnload(mgr, &canUnload)) && canUnload) {
-        NS_RELEASE(module);
-        /* XXX need to unroot the global for the module as well */
-        nsCRT::free((char *)he->key);
-        return HT_ENUMERATE_REMOVE;
+    PRBool canUnload = PR_TRUE;
+    if (!gXPCOMShuttingDown) {
+        canUnload = PR_FALSE;
+        if (NS_FAILED(module->CanUnload(mgr, &canUnload)) || !canUnload)
+            return HT_ENUMERATE_NEXT;
     }
-    return HT_ENUMERATE_NEXT;
+    NS_RELEASE(module);
+    /* XXX need to unroot the global for the module as well */
+    nsCRT::free((char *)he->key);
+    return HT_ENUMERATE_REMOVE;
 }
 
 mozJSComponentLoader::~mozJSComponentLoader()
 {
-    if (mInitialized) {
-        mInitialized = PR_FALSE;
-        PL_HashTableEnumerateEntries(mModules, UnloadAndReleaseModules,
-                                     mCompMgr);
-        PL_HashTableDestroy(mModules);
-        mModules = nsnull;
-
-        PL_HashTableEnumerateEntries(mGlobals, UnrootGlobals, mRuntime);
-        PL_HashTableDestroy(mGlobals);
-        mGlobals = nsnull;
-
-        mRuntimeService = nsnull;
-    }
+    if (mInitialized)
+        UnloadAll(0);
 }
 
 NS_IMPL_THREADSAFE_ISUPPORTS1(mozJSComponentLoader, nsIComponentLoader);
@@ -509,6 +503,10 @@ mozJSComponentLoader::ReallyInit()
     if (NS_FAILED(rv) ||
         NS_FAILED(rv = mRuntimeService->GetRuntime(&mRuntime)))
         return rv;
+
+    mContext = JS_NewContext(mRuntime, 256);
+    if (!mContext)
+        return NS_ERROR_OUT_OF_MEMORY;
 
 #ifndef XPCONNECT_STANDALONE
     nsCOMPtr<nsIScriptSecurityManager> secman = 
@@ -1007,9 +1005,7 @@ mozJSComponentLoader::ModuleForLocation(const char *registryLocation,
     if (!xpc)
         return nsnull;
 
-    JSCLAutoContext cx(mRuntime);
-    if(NS_FAILED(cx.GetError()))
-        return nsnull;
+    JSCLContextHelper cx(mContext);
 
     JSObject* cm_jsobj;
     nsCOMPtr<nsIXPConnectJSObjectHolder> cm_holder;
@@ -1099,6 +1095,8 @@ mozJSComponentLoader::GlobalForLocation(const char *aLocation,
     nsresult rv;
     JSPrincipals* jsPrincipals = nsnull;
 
+    JSCLContextHelper cx(mContext);
+
 #ifndef XPCONNECT_STANDALONE
     nsCOMPtr<nsIScriptObjectPrincipal> backstagePass =
       new BackstagePass(mSystemPrincipal);
@@ -1115,13 +1113,14 @@ mozJSComponentLoader::GlobalForLocation(const char *aLocation,
     if (!xpc)
       return nsnull;
 
-    JSCLAutoContext cx(mRuntime);
-    if(NS_FAILED(cx.GetError()))
-        return nsnull;
-
     JSCLAutoErrorReporterSetter aers(cx, Reporter);
 
     nsCOMPtr<nsIXPConnectJSObjectHolder> holder;
+
+    // Make sure InitClassesWithNewWrappedGlobal() installs the
+    // backstage pass as the global in our compilation context.
+    JS_SetGlobalObject(cx, nsnull);
+
     rv = xpc->InitClassesWithNewWrappedGlobal(cx, backstagePass,
                                               NS_GET_IID(nsISupports),
                                               PR_FALSE,
@@ -1237,21 +1236,25 @@ NS_IMETHODIMP
 mozJSComponentLoader::UnloadAll(PRInt32 aWhen)
 {
     if (mInitialized) {
+        mInitialized = PR_FALSE;
 
         // stabilize the component manager, etc.
         nsCOMPtr<nsIComponentManager> kungFuDeathGrip = mCompMgr;
 
         PL_HashTableEnumerateEntries(mModules, UnloadAndReleaseModules,
                                      mCompMgr);
-        
-        JSContext* cx;
-        {
-            // scope this so that it ends its request before we gc. 
-            JSCLAutoContext auto_cx(mRuntime);
-            cx = auto_cx;
-        }
-        if (cx)
-            JS_MaybeGC(cx);
+        PL_HashTableDestroy(mModules);
+        mModules = nsnull;
+
+        PL_HashTableEnumerateEntries(mGlobals, UnrootGlobals, mRuntime);
+        PL_HashTableDestroy(mGlobals);
+        mGlobals = nsnull;
+
+        // Destroying our context will force a GC.
+        JS_DestroyContext(mContext);
+        mContext = nsnull;
+
+        mRuntimeService = nsnull;
     }
 
 #ifdef DEBUG_shaver_off
@@ -1263,50 +1266,21 @@ mozJSComponentLoader::UnloadAll(PRInt32 aWhen)
 
 //----------------------------------------------------------------------
 
-JSCLAutoContext::JSCLAutoContext(JSRuntime* rt)
-    : mContext(nsnull), mError(NS_OK), mPopNeeded(JS_FALSE), mContextThread(0)
+JSCLContextHelper::JSCLContextHelper(JSContext *cx)
+    : mContext(cx), mContextThread(0)
 {
-    nsCOMPtr<nsIThreadJSContextStack> cxstack = 
-        do_GetService(kJSContextStackContractID, &mError);
-    
-    if (NS_SUCCEEDED(mError)) {
-        mError = cxstack->GetSafeJSContext(&mContext);
-        if (NS_SUCCEEDED(mError) && mContext) {
-            mError = cxstack->Push(mContext);
-            if (NS_SUCCEEDED(mError)) {
-                mPopNeeded = JS_TRUE;   
-            } 
-        } 
-    }
-    
-    if (mContext) {
-        mContextThread = JS_GetContextThread(mContext);
-        if (mContextThread) {
-            JS_BeginRequest(mContext);
-        } 
-    } else {
-        if (NS_SUCCEEDED(mError)) {
-            mError = NS_ERROR_FAILURE;
-        }
+    mContextThread = JS_GetContextThread(mContext);
+    if (mContextThread) {
+        JS_BeginRequest(mContext);
     }
 }
 
-JSCLAutoContext::~JSCLAutoContext()
+JSCLContextHelper::~JSCLContextHelper()
 {
-    if (mContext && mContextThread) {
+    JS_ClearNewbornRoots(mContext);
+    if (mContextThread)
         JS_EndRequest(mContext);
-    }
-
-    if (mPopNeeded) {
-        nsCOMPtr<nsIThreadJSContextStack> cxstack = 
-            do_GetService(kJSContextStackContractID);
-        if (cxstack) {
-            JSContext* cx;
-            nsresult rv = cxstack->Pop(&cx);
-            NS_ASSERTION(NS_SUCCEEDED(rv) && cx == mContext, "push/pop mismatch");
-        }        
-    }        
-}        
+}
 
 //----------------------------------------------------------------------
 
