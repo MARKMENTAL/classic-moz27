@@ -1037,7 +1037,7 @@ nsresult nsWebShell::EndPageLoad(nsIWebProgress *aProgress,
           errorStr = "redirectLoop";
           break;
         case NS_ERROR_UNKNOWN_SOCKET_TYPE:
-          // Doc failed to load because PSM is not installed
+          // Doc failed to load because no socket provider is available
           errorStr = "unknownSocketType";
           break;
         case NS_ERROR_NET_RESET:
