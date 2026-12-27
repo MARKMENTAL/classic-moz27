@@ -1016,20 +1016,23 @@ var ClassicChromeTheme = {
       return;
     }
     aDocument.documentElement.setAttribute("classic-chrome-theme", "true");
+    if (style && style.firstChild && style.firstChild.nodeValue == aCSS)
+      return;
     if (!style) {
       style = aDocument.createElement("style");
       style.setAttribute("type", "text/css");
       style.setAttribute("id", "classic-chrome-theme-content-style");
-      var parent = aDocument.getElementsByTagName("head")[0] ||
-                   aDocument.documentElement;
-      parent.appendChild(style);
     }
+    var parent = aDocument.getElementsByTagName("head")[0] ||
+                 aDocument.documentElement;
+    if (parent.firstChild != style)
+      parent.insertBefore(style, parent.firstChild);
     while (style.firstChild)
       style.removeChild(style.firstChild);
     style.appendChild(aDocument.createTextNode(aCSS));
   },
 
-  _applyContentStyles: function(aContentWindow, aCSS) {
+  _applyContentStyles: function(aContentWindow, aCSS, aIncludeFrames) {
     if (!aContentWindow)
       return;
     try {
@@ -1037,15 +1040,17 @@ var ClassicChromeTheme = {
     } catch (e) {
       return;
     }
+    if (aIncludeFrames === false)
+      return;
     try {
       var frames = aContentWindow.frames;
       for (var i = 0; i < frames.length; ++i)
-        this._applyContentStyles(frames[i], aCSS);
+        this._applyContentStyles(frames[i], aCSS, true);
     } catch (e) {
     }
   },
 
-  applyToWindow: function(aWindow) {
+  applyToWindow: function(aWindow, aIncludeFrames) {
     if (!aWindow || !aWindow.document)
       return;
     var chromeCSS = null;
@@ -1060,7 +1065,7 @@ var ClassicChromeTheme = {
     this._applyStyle(aWindow, chromeCSS);
     var contentWindow = this._getContentWindow(aWindow);
     if (contentWindow)
-      this._applyContentStyles(contentWindow, contentCSS);
+      this._applyContentStyles(contentWindow, contentCSS, aIncludeFrames);
   },
 
   _windows: [],
@@ -1103,6 +1108,60 @@ var ClassicChromeTheme = {
     this._observing = false;
   },
 
+  _scheduleApplyToWindow: function(aWindow) {
+    if (!aWindow || aWindow.__classicChromeThemeApplyPending)
+      return;
+    aWindow.__classicChromeThemeApplyPending = true;
+    try {
+      aWindow.__classicChromeThemeApplyTimer = aWindow.setTimeout(function() {
+        aWindow.__classicChromeThemeApplyTimer = null;
+        aWindow.__classicChromeThemeApplyPending = false;
+        ClassicChromeTheme.applyToWindow(aWindow, false);
+      }, 0);
+    } catch (e) {
+      aWindow.__classicChromeThemeApplyPending = false;
+    }
+  },
+
+  _applyContentDocument: function(aDocument) {
+    var contentCSS = null;
+    if (this.isClassicSelected()) {
+      var preset = this.getPreset(this.getSelectedPresetID());
+      if (preset)
+        contentCSS = this.buildContentCSS(preset);
+    }
+    this._applyContentStyle(aDocument, contentCSS);
+  },
+
+  _makeProgressListener: function(aWindow) {
+    return {
+      _window: aWindow,
+      QueryInterface: function(aIID) {
+        if (aIID.equals(Components.interfaces.nsIWebProgressListener) ||
+            aIID.equals(Components.interfaces.nsISupportsWeakReference) ||
+            aIID.equals(Components.interfaces.nsISupports))
+          return this;
+        throw Components.results.NS_NOINTERFACE;
+      },
+      onProgressChange: function() {
+      },
+      onLocationChange: function() {
+        ClassicChromeTheme._scheduleApplyToWindow(this._window);
+      },
+      onStatusChange: function() {
+      },
+      onSecurityChange: function() {
+      },
+      onStateChange: function(aWebProgress, aRequest, aStateFlags, aStatus) {
+        var wpl = Components.interfaces.nsIWebProgressListener;
+        if ((aStateFlags & wpl.STATE_IS_DOCUMENT) &&
+            (aStateFlags & (wpl.STATE_START | wpl.STATE_TRANSFERRING |
+                            wpl.STATE_STOP)))
+          ClassicChromeTheme._scheduleApplyToWindow(this._window);
+      }
+    };
+  },
+
   startupWindow: function(aWindow) {
     if (!aWindow || !aWindow.document || aWindow.__classicChromeThemeStarted)
       return;
@@ -1114,9 +1173,28 @@ var ClassicChromeTheme = {
       var contentArea = aWindow.document.getElementById("appcontent");
       if (contentArea && !aWindow.__classicChromeThemeContentHooked) {
         aWindow.__classicChromeThemeContentHooked = true;
+        contentArea.addEventListener("DOMContentLoaded", function(aEvent) {
+          var doc = aEvent && aEvent.target;
+          if (doc && doc.documentElement)
+            ClassicChromeTheme._applyContentDocument(doc);
+          else
+            ClassicChromeTheme.applyToWindow(aWindow, false);
+        }, true);
         contentArea.addEventListener("load", function() {
           ClassicChromeTheme.applyToWindow(aWindow);
         }, true);
+      }
+    } catch (e) {
+    }
+    try {
+      var content = aWindow.document.getElementById("content");
+      if (content && content.addProgressListener &&
+          !aWindow.__classicChromeThemeProgressListener) {
+        var listener = this._makeProgressListener(aWindow);
+        content.addProgressListener(
+          listener, Components.interfaces.nsIWebProgress.NOTIFY_ALL);
+        aWindow.__classicChromeThemeProgressTarget = content;
+        aWindow.__classicChromeThemeProgressListener = listener;
       }
     } catch (e) {
     }
@@ -1129,6 +1207,25 @@ var ClassicChromeTheme = {
   },
 
   shutdownWindow: function(aWindow) {
+    if (aWindow) {
+      if (aWindow.__classicChromeThemeApplyTimer) {
+        try {
+          aWindow.clearTimeout(aWindow.__classicChromeThemeApplyTimer);
+        } catch (e) {
+        }
+        aWindow.__classicChromeThemeApplyTimer = null;
+      }
+      aWindow.__classicChromeThemeApplyPending = false;
+      try {
+        var target = aWindow.__classicChromeThemeProgressTarget;
+        var listener = aWindow.__classicChromeThemeProgressListener;
+        if (target && listener && target.removeProgressListener)
+          target.removeProgressListener(listener);
+      } catch (e) {
+      }
+      aWindow.__classicChromeThemeProgressTarget = null;
+      aWindow.__classicChromeThemeProgressListener = null;
+    }
     this._applyStyle(aWindow, null);
     var contentWindow = this._getContentWindow(aWindow);
     if (contentWindow)
