@@ -33,6 +33,8 @@
         title="&editType.label;"
         onload="Startup();"
         ondialogaccept="return onAccept();">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
 
     <stringbundle id="bundle_prefApplications"
                   src="chrome://communicator/locale/pref/pref-applications.properties"/>

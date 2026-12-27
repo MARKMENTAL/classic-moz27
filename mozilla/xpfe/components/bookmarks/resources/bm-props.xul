@@ -36,6 +36,8 @@
         title="&bookmarks.windowtitle.label;"
         onload="Init()" style="width: 30em;"
         ondialogaccept="return Commit();">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
  
   <stringbundle id="bundle_bookmark" src="chrome://communicator/locale/bookmarks/bookmark.properties"/>
   <script type="application/x-javascript" src="chrome://global/content/globalOverlay.js"/>

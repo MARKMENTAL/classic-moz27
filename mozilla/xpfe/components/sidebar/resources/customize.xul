@@ -38,6 +38,8 @@
   width="450" height="400"
   persist="screenX screenY width height"
   ondialogaccept="return Save();">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
 
   <script type="application/x-javascript"
     src="chrome://communicator/content/sidebar/customize.js"/>

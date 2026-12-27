@@ -8,5 +8,6 @@
 		 xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
 
 <script type="application/x-javascript" src="chrome://global/content/dialogOverlay.js"/>
+<script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
 	
 </overlay>		

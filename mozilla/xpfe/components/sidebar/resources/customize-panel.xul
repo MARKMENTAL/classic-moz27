@@ -25,6 +25,8 @@
   windowtype="navigator:browser"
   onload="Init();"
   onunload="RefreshPanel();;">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
 
   <script type="application/x-javascript" src="chrome://communicator/content/sidebar/customize-panel.js" />
   <browser id="customize_frame" type="content-primary" src="about:blank" flex="1"/>

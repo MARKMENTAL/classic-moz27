@@ -36,6 +36,8 @@
         title="&findBookmark.title;" 
         onload="Startup();"
         ondialogaccept="return find();">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
 
   <stringbundle id="bookmarksBundle" src="chrome://communicator/locale/bookmarks/bookmark.properties"/>
   

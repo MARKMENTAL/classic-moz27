@@ -19,7 +19,9 @@
         ondialogaccept="return hPrefWindow.onOK(event);"
         ondialogcancel="return hPrefWindow.onCancel(event);"
         ondialoghelp="return doHelpButton(event)"
-        persist="screenX screenY"> 
+        persist="screenX screenY">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
 
   <script>
   <![CDATA[

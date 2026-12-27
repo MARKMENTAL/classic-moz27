@@ -26,6 +26,8 @@ Rights Reserved.
         windowtype="alert:alert"
         align="start"
         onload="onAlertLoad()">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
   
   <script type="application/x-javascript" src="chrome://communicator/content/alerts/alert.js"/>
 

@@ -41,6 +41,8 @@
         style="width: 40em;"
         persist="screenX screenY"
         screenX="24" screenY="24">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
               
     <script type="application/x-javascript" src="chrome://global/content/strres.js"/>
     <script type="application/x-javascript" src="chrome://global/content/globalOverlay.js"/>  

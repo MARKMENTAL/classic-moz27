@@ -37,6 +37,8 @@ Contributor(s):
   title="&printDialog.title;"
   persist="screenX screenY"
   screenX="24" screenY="24">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
 
   <script type="application/x-javascript" src="chrome://global/content/printdialog.js"/>
   <script type="application/x-javascript" src="chrome://global/content/strres.js"/>

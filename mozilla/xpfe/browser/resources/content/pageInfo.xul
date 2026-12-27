@@ -45,6 +45,8 @@
   width="425" height="450"
   screenX="10" screenY="10"
   persist="screenX screenY width height sizemode">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
 
   <script type="application/x-javascript" src="chrome://communicator/content/contentAreaUtils.js"/>
   <script type="application/x-javascript" src="chrome://navigator/content/pageInfo.js"/>

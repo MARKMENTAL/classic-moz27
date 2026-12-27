@@ -33,6 +33,8 @@ Seth Spitzer <sspitzer@netscape.com>
         width="750"
         height="500"
         onload="onConfigLoad();">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
 
 <script src="chrome://global/content/config.js"/>
 

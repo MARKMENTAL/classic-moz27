@@ -363,6 +363,8 @@ nsPrefWindow.prototype =
                   }
               }      
             this.wsm.setPageData( aPageTag );  // do not set extra elements, accept hard coded defaults
+
+            ClassicChromeTheme.startupWindow(window.frames[this.contentFrame]);
             
             if( 'Startup' in window.frames[ this.contentFrame ])
               {

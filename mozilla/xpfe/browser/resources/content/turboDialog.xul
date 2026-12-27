@@ -37,6 +37,8 @@
         xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
         title="&exitWarningTitle.label;"
         onunload="SetTurboPref();">
+  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
+
   <script type="application/x-javascript">
     <![CDATA[
       function SetTurboPref() {
