@@ -193,16 +193,9 @@ function applySkin()
   }
 
   if (theme == data.name) return;
-
-  try {
-    var reg = Components.classes["@mozilla.org/chrome/chrome-registry;1"].getService();
-    if (reg)
-      reg = reg.QueryInterface(Components.interfaces.nsIChromeRegistry);
-  }
-  catch(e) {}
-
-  var inUse = reg.isSkinSelected(data.name, true);
-  if (!theme && inUse == Components.interfaces.nsIChromeRegistry.FULL) return;
+  if (!theme && data.name == ClassicChromeTheme.CLASSIC_SKIN &&
+      ClassicChromeTheme.isClassicRuntimeSelected())
+    return;
 
   var str = Components.classes["@mozilla.org/supports-wstring;1"]
                       .createInstance(Components.interfaces.nsISupportsWString);
