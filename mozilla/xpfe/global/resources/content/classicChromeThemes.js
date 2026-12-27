@@ -1298,10 +1298,8 @@ var ClassicChromeTheme = {
     }
     if (aWindow)
       aWindow.__classicChromeThemeStarted = false;
-    if (!this._windows.length) {
-      this._setNativeScrollbarPalette("");
+    if (!this._windows.length)
       this._removeObservers();
-    }
   }
 };
 if (window.addEventListener) {
