@@ -33,6 +33,17 @@ Notes:
 - The repo-local `.mozconfig` disables mail/news, LDAP, accessibility, Xprint,
   JSD, extensions, crypto/PSM, FreeType, and Xft.
 
+For AppImage packaging and release-note generation, also ensure ImageMagick,
+Python 3, and `git-changelog` are available:
+
+```bash
+sudo apt-get install -y imagemagick python3
+pipx install git-changelog
+```
+
+The `appimagetool` utility is not bundled; provide it via `APPIMAGETOOL`,
+`PATH`, or an ignored `.tools/appimagetool-x86_64.AppImage` download.
+
 ## Configure and Build
 
 From the repository root:
@@ -131,6 +142,72 @@ You can also use your existing profile (omit `-P smoke`) or start the profile
 manager with `-ProfileManager`. Use `-CreateProfile`, `-P`, and
 `-ProfileManager` as shown; profile data is stored under
 `~/.classicmoz27/`.
+
+## Build x86_64 AppImage
+
+After building the tree, stage a self-contained AppDir and package it:
+
+```bash
+packaging/appimage/build-appimage.sh
+```
+
+The script stages runtime files from `obj-x86_64/dist/bin`, dereferences
+build-tree symlinks, bundles the required non-glibc shared libraries, creates
+desktop/icon metadata, and runs `appimagetool` with architecture `x86_64`.
+Artifacts are written under ignored `obj-x86_64/appimage/`:
+
+- `ClassicMoz27.AppDir/` — staged self-contained AppDir
+- `ClassicMoz27-<version>-x86_64.AppImage`
+- `ClassicMoz27-<version>-x86_64.AppImage.sha256`
+- `ClassicMoz27-<version>-release-notes.md`
+
+Run the resulting AppImage directly, or via the extract-and-run fallback when
+FUSE is unavailable:
+
+```bash
+./obj-x86_64/appimage/ClassicMoz27-<version>-x86_64.AppImage \
+  "file://$PWD/tests/classicmoz27-smoke.html"
+
+APPIMAGE_EXTRACT_AND_RUN=1 \
+  ./obj-x86_64/appimage/ClassicMoz27-<version>-x86_64.AppImage \
+  "file://$PWD/tests/classicmoz27-smoke.html"
+```
+
+The AppImage preserves normal `~/.classicmoz27` profile storage and does not
+change the build-tree installation. `APPIMAGETOOL` may point to an installed
+tool, or an official `appimagetool-x86_64.AppImage` can be placed at
+`.tools/appimagetool-x86_64.AppImage`.
+
+## Generate Release Notes
+
+Release notes are generated locally from the Git history with `git-changelog`
+and the forge-agnostic configuration in `.git-changelog.toml`. No GitHub,
+GitLab, Forgejo, or other remote API is used, and generated notes contain no
+forge-specific links.
+
+```bash
+# Generate release notes to stdout
+packaging/changelog/generate-release-notes.sh
+
+# Update the tracked CHANGELOG.md and write release notes for the latest entry
+packaging/changelog/generate-release-notes.sh \
+  --update-changelog \
+  --output /tmp/classicmoz27-release-notes.md
+
+# Generate notes for a specific local revision range
+packaging/changelog/generate-release-notes.sh \
+  --range v0.1.0..HEAD \
+  --output /tmp/classicmoz27-release-notes.md
+
+# Include AppImage SHA-256 and verification instructions
+packaging/changelog/generate-release-notes.sh \
+  --appimage obj-x86_64/appimage/ClassicMoz27-<version>-x86_64.AppImage \
+  --output obj-x86_64/appimage/ClassicMoz27-<version>-release-notes.md
+```
+
+When `--appimage` is supplied, the script recomputes the SHA-256 directly from
+the AppImage, verifies the matching `.sha256` sidecar when present, and embeds
+the filename, hash, and verification commands in the release notes.
 
 ## Testing
 

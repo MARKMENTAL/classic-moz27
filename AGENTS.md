@@ -96,6 +96,16 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 - **Status:** `Accepted`
 - **Decision:** Output binaries, profile directories (e.g., `~/.classicmoz27`), and window titles/user-agent strings will be branded as `ClassicMoz27`.
 
+### TD-006: x86_64 AppImage Packaging
+- **Status:** `Accepted`
+- **Context:** ClassicMoz27 needs a portable x86_64 Linux artifact without requiring a system install, while preserving the existing out-of-tree build and `~/.classicmoz27` profile location.
+- **Decision:** Build a self-contained AppDir under ignored `obj-x86_64/appimage/` from the dereferenced `obj-x86_64/dist/bin` runtime, bundle non-glibc shared-library dependencies, run the browser through a minimal `AppRun`, and package with `appimagetool` as `ClassicMoz27-<version>-x86_64.AppImage`. The build also emits a standard `.sha256` sidecar and release notes containing the artifact checksum and verification instructions.
+
+### TD-007: Forge-Agnostic Release Notes
+- **Status:** `Accepted`
+- **Context:** Release notes should be reproducible from local Git history without coupling to a hosted forge API or generating provider-specific links.
+- **Decision:** Use the pipx-installed `git-changelog` CLI with `.git-changelog.toml` and a local Jinja template that renders plain Markdown sections and short commit hashes only. Disable provider URL inference/ref parsing and generate release notes through `packaging/changelog/generate-release-notes.sh`; when given `--appimage`, recompute its SHA-256 and include local verification instructions.
+
 ---
 
 ## 6. Phased Bring-Up Milestones
