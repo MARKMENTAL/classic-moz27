@@ -43,6 +43,14 @@ BASENAME=$(basename "$OUTPUT")
 printf '%s  %s\n' "$HASH" "$BASENAME" > "$OUTPUT.sha256"
 (cd "$(dirname "$OUTPUT")" && sha256sum -c "$BASENAME.sha256" >/dev/null)
 
+case "$OUTPUT" in
+  *.AppImage) NOTES_OUTPUT="${OUTPUT%.AppImage}-release-notes.md" ;;
+  *) NOTES_OUTPUT="$OUTPUT-release-notes.md" ;;
+esac
+"$ROOT_DIR/packaging/changelog/generate-release-notes.sh" \
+  --appimage "$OUTPUT" --output "$NOTES_OUTPUT"
+
 printf 'Built AppImage: %s\n' "$OUTPUT"
 printf 'SHA-256: %s\n' "$HASH"
 printf 'Checksum file: %s.sha256\n' "$OUTPUT"
+printf 'Release notes: %s\n' "$NOTES_OUTPUT"

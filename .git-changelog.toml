@@ -1,0 +1,20 @@
+convention = "angular"
+template = "path:packaging/changelog/forge-agnostic.md.jinja"
+remote-url = ""
+parse-refs = false
+parse-trailers = false
+include-all = true
+sections = [":all:"]
+versioning = "semver"
+
+[types]
+themes = "Themes"
+widget = "Widgets"
+layout = "Layout"
+help = "Help"
+about = "About"
+xul = "XUL"
+docshell = "DocShell"
+packaging = "Packaging"
+docs = "Documentation"
+doc = "Documentation"
