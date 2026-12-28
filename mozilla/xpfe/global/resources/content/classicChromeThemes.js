@@ -1020,29 +1020,43 @@ var ClassicChromeTheme = {
     return css;
   },
 
+  _updateStyleText: function(aDocument, aStyle, aCSS) {
+    var text = aStyle.firstChild;
+    if (text && text.nodeType == 3 && !text.nextSibling) {
+      if (text.data != aCSS)
+        aStyle.replaceChild(aDocument.createTextNode(aCSS), text);
+      return;
+    }
+    while (aStyle.firstChild)
+      aStyle.removeChild(aStyle.firstChild);
+    aStyle.appendChild(aDocument.createTextNode(aCSS));
+  },
+
   _applyStyle: function(aWindow, aCSS) {
     if (!aWindow || !aWindow.document)
       return;
     var doc = aWindow.document;
     var style = doc.getElementById("classic-chrome-theme-style");
-    if (!aCSS) {
-      if (doc.documentElement)
+    if (aCSS === null) {
+      if (doc.documentElement &&
+          doc.documentElement.getAttribute("classic-chrome-theme") == "true")
         doc.documentElement.removeAttribute("classic-chrome-theme");
       if (style && style.parentNode)
         style.parentNode.removeChild(style);
       return;
     }
-    if (doc.documentElement)
+    if (doc.documentElement &&
+        doc.documentElement.getAttribute("classic-chrome-theme") != "true")
       doc.documentElement.setAttribute("classic-chrome-theme", "true");
     if (!style) {
       style = doc.createElementNS("http://www.w3.org/1999/xhtml", "style");
       style.setAttribute("type", "text/css");
       style.setAttribute("id", "classic-chrome-theme-style");
+      style.appendChild(doc.createTextNode(aCSS));
       doc.documentElement.appendChild(style);
+      return;
     }
-    while (style.firstChild)
-      style.removeChild(style.firstChild);
-    style.appendChild(doc.createTextNode(aCSS));
+    this._updateStyleText(doc, style, aCSS);
   },
 
   _getContentWindow: function(aWindow) {
@@ -1070,27 +1084,28 @@ var ClassicChromeTheme = {
     if (!aDocument || !aDocument.documentElement)
       return;
     var style = aDocument.getElementById("classic-chrome-theme-content-style");
-    if (!aCSS) {
-      aDocument.documentElement.removeAttribute("classic-chrome-theme");
+    if (aCSS === null) {
+      if (aDocument.documentElement.getAttribute("classic-chrome-theme") == "true")
+        aDocument.documentElement.removeAttribute("classic-chrome-theme");
       if (style && style.parentNode)
         style.parentNode.removeChild(style);
       return;
     }
-    aDocument.documentElement.setAttribute("classic-chrome-theme", "true");
-    if (style && style.firstChild && style.firstChild.nodeValue == aCSS)
-      return;
+    if (aDocument.documentElement.getAttribute("classic-chrome-theme") != "true")
+      aDocument.documentElement.setAttribute("classic-chrome-theme", "true");
     if (!style) {
       style = aDocument.createElement("style");
       style.setAttribute("type", "text/css");
       style.setAttribute("id", "classic-chrome-theme-content-style");
+      style.appendChild(aDocument.createTextNode(aCSS));
+    }
+    else {
+      this._updateStyleText(aDocument, style, aCSS);
     }
     var parent = aDocument.getElementsByTagName("head")[0] ||
                  aDocument.documentElement;
     if (parent.firstChild != style)
       parent.insertBefore(style, parent.firstChild);
-    while (style.firstChild)
-      style.removeChild(style.firstChild);
-    style.appendChild(aDocument.createTextNode(aCSS));
   },
 
   _applyContentStyles: function(aContentWindow, aCSS, aIncludeFrames) {
@@ -1122,6 +1137,10 @@ var ClassicChromeTheme = {
         chromeCSS = this.buildCSS(preset);
         contentCSS = this.buildContentCSS(preset);
       }
+      else {
+        chromeCSS = "";
+        contentCSS = "";
+      }
     }
     this._applyStyle(aWindow, chromeCSS);
     var contentWindow = this._getContentWindow(aWindow);
@@ -1139,7 +1158,7 @@ var ClassicChromeTheme = {
         return;
       var windows = ClassicChromeTheme._windows.slice(0);
       for (var i = 0; i < windows.length; ++i)
-        ClassicChromeTheme.applyToWindow(windows[i]);
+        ClassicChromeTheme._scheduleApplyToWindow(windows[i], true);
     }
   },
 
@@ -1170,18 +1189,25 @@ var ClassicChromeTheme = {
     this._observing = false;
   },
 
-  _scheduleApplyToWindow: function(aWindow) {
-    if (!aWindow || aWindow.__classicChromeThemeApplyPending)
+  _scheduleApplyToWindow: function(aWindow, aIncludeFrames) {
+    if (!aWindow)
+      return;
+    if (aIncludeFrames)
+      aWindow.__classicChromeThemeApplyFrames = true;
+    if (aWindow.__classicChromeThemeApplyPending)
       return;
     aWindow.__classicChromeThemeApplyPending = true;
     try {
       aWindow.__classicChromeThemeApplyTimer = aWindow.setTimeout(function() {
+        var includeFrames = aWindow.__classicChromeThemeApplyFrames === true;
         aWindow.__classicChromeThemeApplyTimer = null;
         aWindow.__classicChromeThemeApplyPending = false;
-        ClassicChromeTheme.applyToWindow(aWindow, false);
+        aWindow.__classicChromeThemeApplyFrames = false;
+        ClassicChromeTheme.applyToWindow(aWindow, includeFrames);
       }, 0);
     } catch (e) {
       aWindow.__classicChromeThemeApplyPending = false;
+      aWindow.__classicChromeThemeApplyFrames = false;
     }
   },
 
@@ -1189,8 +1215,7 @@ var ClassicChromeTheme = {
     var contentCSS = null;
     if (this.isClassicSelected()) {
       var preset = this.getPreset(this.getSelectedPresetID());
-      if (preset)
-        contentCSS = this.buildContentCSS(preset);
+      contentCSS = preset ? this.buildContentCSS(preset) : "";
     }
     this._applyContentStyle(aDocument, contentCSS);
   },
@@ -1278,6 +1303,7 @@ var ClassicChromeTheme = {
         aWindow.__classicChromeThemeApplyTimer = null;
       }
       aWindow.__classicChromeThemeApplyPending = false;
+      aWindow.__classicChromeThemeApplyFrames = false;
       try {
         var target = aWindow.__classicChromeThemeProgressTarget;
         var listener = aWindow.__classicChromeThemeProgressListener;
