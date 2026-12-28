@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+SELF="$0"
+while [ -L "$SELF" ]; do
+  DIR=$(CDPATH= cd -- "$(dirname "$SELF")" && pwd)
+  TARGET=$(readlink "$SELF")
+  case "$TARGET" in
+    /*) SELF="$TARGET" ;;
+    *) SELF="$DIR/$TARGET" ;;
+  esac
+done
+HERE=$(CDPATH= cd -- "$(dirname "$SELF")" && pwd)
+RUNTIME="$HERE/usr/lib/classicmoz27"
+
+export MOZILLA_FIVE_HOME="$RUNTIME"
+export MRE_HOME="$RUNTIME"
+export LD_LIBRARY_PATH="$RUNTIME:$RUNTIME/plugins${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HERE/usr/bin:$PATH"
+
+if [ -f "$HERE/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache" ]; then
+  export GDK_PIXBUF_MODULE_FILE="$HERE/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache"
+fi
+
+exec "$RUNTIME/classicmoz27-bin" "$@"

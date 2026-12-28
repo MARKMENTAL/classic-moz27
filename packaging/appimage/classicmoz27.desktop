@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ClassicMoz27
+Comment=Classic Mozilla 1.0 web browser
+Exec=classicmoz27 %U
+Icon=classicmoz27
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;
