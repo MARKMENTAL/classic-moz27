@@ -131,6 +131,11 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 - **Context:** The title bar and `about:` page displayed the legacy numeric `build_number` value (`0000000000` for developer builds). The main URL bar is a XUL textbox wrapping an HTML input, and on Unix the HTML input bindings map Ctrl+A to Emacs `cmd_beginLine` while Alt+A maps to `cmd_selectAll`.
 - **Decision:** Add a standard-library-only Python 3 helper (`mozilla/config/build_commit.py`) that derives a 12-character commit ID via `git rev-parse --short=12 HEAD` (falling back to `0000000000` without Git metadata) and substitutes it into generated `build.dtd` and generated `about.html` from templates. Leave numeric `NS_BUILD_ID`/`config/build_number` generation unchanged for XPInstall and component autoregistration. Add a URL-bar-scoped capturing keypress handler in `urlbarBindings.xml#urlbar` for Ctrl+A select-all, leaving Alt+A and non-address-bar text field bindings unchanged.
 
+### TD-012: Remote-Baselined Release Notes
+- **Status:** `Accepted`
+- **Context:** Release notes previously ran `git-changelog` over all local history unless `--range` was passed, so commits already published to the remote were repeated in every generated note and changelog update.
+- **Decision:** `packaging/changelog/generate-release-notes.sh` resolves the current branch and queries the latest tip of the `github` remote (falling back to `origin`) with `git ls-remote`, fetching the tip object if needed, and passes the automatic `<base>..HEAD` range to `git-changelog`. `--remote NAME` overrides remote selection; `--range RANGE` bypasses remote detection; offline lookup falls back to the local remote-tracking ref with a warning, and missing remote/ref errors with guidance to use `--range`. `--update-changelog` uses the same baseline range and leaves `CHANGELOG.md` untouched when there are no new commits; normal notes output reports the no-new-commits case explicitly. The template renders `Changes since <ref> (<short-hash>).` while keeping plain forge-agnostic Markdown with no provider API calls or links.
+
 ---
 
 ## 6. Phased Bring-Up Milestones

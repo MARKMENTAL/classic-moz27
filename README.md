@@ -194,18 +194,30 @@ tool, or an official `appimagetool-x86_64.AppImage` can be placed at
 Release notes are generated locally from the Git history with `git-changelog`
 and the forge-agnostic configuration in `.git-changelog.toml`. No GitHub,
 GitLab, Forgejo, or other remote API is used, and generated notes contain no
-forge-specific links.
+forge-specific links. By default the script compares the current branch with
+the latest tip of the `github` remote (or `origin` when no `github` remote is
+configured) and generates notes for commits after that remote tip. The
+generated header states the baseline, for example:
+
+```markdown
+Changes since `github/main` (`ae62446`).
+```
 
 ```bash
-# Generate release notes to stdout
+# Generate release notes since the github (or origin) remote tip
 packaging/changelog/generate-release-notes.sh
+
+# Check a specific remote instead
+packaging/changelog/generate-release-notes.sh \
+  --remote origin \
+  --output /tmp/classicmoz27-release-notes.md
 
 # Update the tracked CHANGELOG.md and write release notes for the latest entry
 packaging/changelog/generate-release-notes.sh \
   --update-changelog \
   --output /tmp/classicmoz27-release-notes.md
 
-# Generate notes for a specific local revision range
+# Generate notes for a specific local revision range (skips remote lookup)
 packaging/changelog/generate-release-notes.sh \
   --range v0.1.0..HEAD \
   --output /tmp/classicmoz27-release-notes.md
@@ -215,6 +227,16 @@ packaging/changelog/generate-release-notes.sh \
   --appimage obj-x86_64/appimage/ClassicMoz27-<version>-x86_64.AppImage \
   --output obj-x86_64/appimage/ClassicMoz27-<version>-release-notes.md
 ```
+
+The baseline is determined with `git ls-remote` against the selected remote
+branch; if the remote tip object is not available locally, the script fetches
+that branch first. When remote lookup fails (for example while offline), the
+script warns on stderr and falls back to the local
+`refs/remotes/<remote>/<branch>` tracking ref. If neither the remote nor a
+local tracking ref can be resolved, it exits with an error and suggests
+`--range`. `--range` always bypasses remote detection. `--update-changelog`
+uses the same automatic baseline range and cannot be combined with `--range`;
+if there are no new commits, it leaves `CHANGELOG.md` unchanged.
 
 When `--appimage` is supplied, the script recomputes the SHA-256 directly from
 the AppImage, verifies the matching `.sha256` sidecar when present, and embeds
