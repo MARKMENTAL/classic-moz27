@@ -48,7 +48,6 @@ pref("general.useragent.misc", "rv:1.0.0");
 pref("general.startup.browser",             true);
 pref("general.startup.mail",                false);
 pref("general.startup.news",                false);
-pref("general.startup.editor",              false);
 pref("general.startup.compose",             false);
 pref("general.startup.addressbook",         false);
 
@@ -92,7 +91,6 @@ pref("browser.display.focus_ring_width",     1);
 pref("browser.display.focus_ring_on_anything", false);
 
 pref("browser.new_find", true);  // temporary
-pref("editor.new_find",  true);  // temporary
 
 pref("browser.urlbar.autoFill", false);
 pref("browser.urlbar.showPopup", true);
@@ -567,7 +565,6 @@ localDefPref("security.directory",              "");
 
 pref("autoupdate.enabled",              true);
 
-pref("browser.editor.disabled", false);
 
 pref("spellchecker.dictionary", "");
 
