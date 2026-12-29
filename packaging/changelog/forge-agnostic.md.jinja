@@ -15,7 +15,9 @@
 {%- if version.tag or version.planned_tag -%}
 ## {{ version.tag or version.planned_tag }}{% if version.date %} - {{ version.date }}{% endif %}
 {%- else -%}
-## Unreleased
+## Unreleased{% if jinja_context.base_ref and jinja_context.base_commit %}
+
+Changes since `{{ jinja_context.base_ref }}` (`{{ jinja_context.base_commit|truncate(7, True, '') }}`).{% endif %}
 {%- endif %}
 {% for type in changelog.sections %}
 {%- if type in version.sections_dict %}
