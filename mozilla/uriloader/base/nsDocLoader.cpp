@@ -653,6 +653,16 @@ void nsDocLoaderImpl::DocLoaderIsEmpty()
       nsresult loadGroupStatus = NS_OK; 
       mLoadGroup->GetStatus(&loadGroupStatus);
 
+      // A document's completion status must reflect the document request
+      // itself, not a failed subresource (for example an HTTPS stylesheet or
+      // script on an HTTP page when TLS support is not built in).
+      nsresult documentStatus = loadGroupStatus;
+      if (docRequest) {
+        nsresult requestStatus = NS_OK;
+        if (NS_SUCCEEDED(docRequest->GetStatus(&requestStatus)))
+          documentStatus = requestStatus;
+      }
+
       // 
       // New code to break the circular reference between 
       // the load group and the docloader... 
@@ -664,7 +674,7 @@ void nsDocLoaderImpl::DocLoaderIsEmpty()
       // loader may be loading a *new* document - if LoadDocument()
       // was called from a handler!
       //
-      doStopDocumentLoad(docRequest, loadGroupStatus);
+      doStopDocumentLoad(docRequest, documentStatus);
 
       if (mParent) {
         mParent->DocLoaderIsEmpty();
