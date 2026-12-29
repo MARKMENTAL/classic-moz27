@@ -3,11 +3,20 @@
 <!--LOCALIZATION NOTE : FILE The 'Scripts & Windows' preferences dialog -->
 <!ENTITY lHeader "Scripts &amp; Windows">
 
-<!--LOCALIZATION NOTE (enableJsCheck.label): 'JavaScript' should never be translated -->
-<!ENTITY navigator.label             "Navigator">
-<!ENTITY navigator.accesskey         "r">
+<!ENTITY enableJavaScript.label          "JavaScript is disabled by default">
+<!ENTITY javascriptExplanation.label     "Allow only trusted public HTTP sites, each pinned to an IP address confirmed by the system resolver, 1.1.1.1, and 8.8.8.8.">
+<!ENTITY publicSitesCaption.label        "Allowed public HTTP sites">
+<!ENTITY siteInput.label                 "HTTP URL or hostname:">
+<!ENTITY allowSite.label                 "Allow">
+<!ENTITY reapproveSite.label             "Re-approve...">
+<!ENTITY removeSite.label                "Remove">
+<!ENTITY checkingSites.label             "Checking allowed sites...">
+<!ENTITY javascriptWarning.title         "Site address changed or could not be verified">
+<!ENTITY localPagesCaption.label         "Local pages (separate controls):">
+<!ENTITY enableLAN.label                 "Enable JavaScript for local network (LAN) pages">
+<!ENTITY enableLocalhost.label           "Enable JavaScript for localhost pages">
+<!ENTITY enableFile.label                "Enable JavaScript for local files (file://)">
 
-<!ENTITY enableJavaScript.label          "Enable JavaScript for:">
 <!ENTITY allowScripts.label              "Allow webpages to:">
 <!ENTITY allowWindowOpen.label           "Open unrequested windows">
 <!ENTITY allowTargetNew.label            "Open a link in a new window (requires restarting &brandShortName;)">

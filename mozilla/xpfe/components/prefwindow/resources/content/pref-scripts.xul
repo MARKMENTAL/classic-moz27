@@ -52,28 +52,55 @@
   <script type="application/x-javascript">
     <![CDATA[
       var panel = "chrome://communicator/content/pref/pref-scripts.xul";
-      var _elementIDs = ["javascriptAllowNavigator", "allowWindowOpen", "allowWindowMoveResize", "allowWindowFlip", "allowWindowStatusChange", "allowImageSrcChange", "allowDocumentCookieSet", "allowDocumentCookieGet","allowTargetNew"];
+      var _elementIDs = ["allowWindowOpen", "allowWindowMoveResize", "allowWindowFlip", "allowWindowStatusChange", "allowImageSrcChange", "allowDocumentCookieSet", "allowDocumentCookieGet","allowTargetNew"];
     ]]>
   </script>
 
-  <label value="&enableJavaScript.label;"/> 
+  <label value="&enableJavaScript.label;"/>
+  <description>&javascriptExplanation.label;</description>
 
-  <checkbox id="javascriptAllowNavigator" label="&navigator.label;" accesskey="&navigator.accesskey;"
-                pref="true" preftype="bool" prefstring="javascript.enabled"
-                prefattribute="checked" oncommand="javascriptEnabledChange();"/>
- 
+  <groupbox flex="1">
+    <caption label="&publicSitesCaption.label;"/>
+    <hbox align="center">
+      <label value="&siteInput.label;" control="siteInput"/>
+      <textbox id="siteInput" flex="1" oninput="UpdateSiteButtons();" onkeypress="if (event.keyCode == 13) AddSite();"/>
+      <button id="allowSiteButton" label="&allowSite.label;" oncommand="AddSite();"/>
+    </hbox>
+    <description id="siteMessage" hidden="true" style="color: #a00000;"/>
+    <listbox id="siteList" style="height: 3em;" onselect="UpdateSiteButtons();"/>
+    <hbox>
+      <button id="reapproveSiteButton" label="&reapproveSite.label;" disabled="true" oncommand="ReapproveSite();"/>
+      <button id="removeSiteButton" label="&removeSite.label;" disabled="true" oncommand="RemoveSite();"/>
+      <spacer flex="1"/>
+      <description id="siteChecking" value="&checkingSites.label;" hidden="true"/>
+    </hbox>
+  </groupbox>
+
+  <vbox id="javascriptWarningBox" hidden="true" align="stretch"
+        style="background-color: #fff3b0; border: 1px solid #c8a600; color: #4a3a00; padding: 6px; margin: 4px 0;">
+    <description style="font-weight: bold;">&javascriptWarning.title;</description>
+    <vbox id="javascriptWarningText"/>
+  </vbox>
+
+  <vbox style="margin-top: 4px;">
+    <label value="&localPagesCaption.label;"/>
+    <checkbox id="allowLAN" label="&enableLAN.label;" oncommand="SetLocalToggle('lan', this.checked);"/>
+    <checkbox id="allowLocalhost" label="&enableLocalhost.label;" oncommand="SetLocalToggle('localhost', this.checked);"/>
+    <checkbox id="allowFile" label="&enableFile.label;" oncommand="SetLocalToggle('file', this.checked);"/>
+  </vbox>
+
   <separator/>
-  
+
   <label id="allowScripts" value="&allowScripts.label;"/>
 
-  <listbox id="AllowList">
+  <listbox id="AllowList" style="height: 3em;">
     <listitem type="checkbox" id="allowWindowOpen" label="&allowWindowOpen.label;"/>
     <listitem type="checkbox" id="allowTargetNew" label="&allowTargetNew.label;"/>
-    <listitem type="checkbox" id="allowWindowMoveResize" label="&allowWindowMoveResize.label;"/>          
-    <listitem type="checkbox" id="allowWindowFlip" label="&allowWindowFlip.label;"/>          
-    <listitem type="checkbox" id="allowWindowStatusChange" label="&allowWindowStatusChange.label;"/>   
-    <listitem type="checkbox" id="allowImageSrcChange" label="&allowWindowImageSrcChange.label;"/>     
-    <listitem type="checkbox" id="allowDocumentCookieSet" label="&allowDocumentCookieSet.label;"/>          
-    <listitem type="checkbox" id="allowDocumentCookieGet" label="&allowDocumentCookieGet.label;"/>          
+    <listitem type="checkbox" id="allowWindowMoveResize" label="&allowWindowMoveResize.label;"/>
+    <listitem type="checkbox" id="allowWindowFlip" label="&allowWindowFlip.label;"/>
+    <listitem type="checkbox" id="allowWindowStatusChange" label="&allowWindowStatusChange.label;"/>
+    <listitem type="checkbox" id="allowImageSrcChange" label="&allowWindowImageSrcChange.label;"/>
+    <listitem type="checkbox" id="allowDocumentCookieSet" label="&allowDocumentCookieSet.label;"/>
+    <listitem type="checkbox" id="allowDocumentCookieGet" label="&allowDocumentCookieGet.label;"/>
   </listbox>
 </page>
