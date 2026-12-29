@@ -209,6 +209,47 @@ When `--appimage` is supplied, the script recomputes the SHA-256 directly from
 the AppImage, verifies the matching `.sha256` sidecar when present, and embeds
 the filename, hash, and verification commands in the release notes.
 
+## JavaScript Policy and Editor Scope
+
+ClassicMoz27 disables page JavaScript by default. The **Advanced → Scripts &
+Windows** preferences panel provides:
+
+- **Allowed public HTTP sites:** add an `http://` URL or hostname only after
+  the system resolver, `1.1.1.1`, and `8.8.8.8` agree on the same non-empty set
+  of public A/AAAA addresses. The approved address set is pinned in the
+  profile. If the system resolver later returns a different set or fails, the
+  site is marked `Needs review`, JavaScript is disabled for it, and a
+  yellow/gold caution box asks you to review the site from a more secure
+  browser before re-approving it.
+- **Separate local toggles:** LAN, localhost, and `file://` JavaScript are
+  independent, default-off checkboxes. Public hostnames that resolve to
+  private or loopback addresses do not gain local permissions.
+- **Fail-closed checks:** non-HTTP public schemes, raw IP literals, resolver
+  disagreement, timeout, malformed or truncated DNS responses, and blocked
+  outbound port 53 are refused. Plaintext DNS consensus is not DNSSEC/DoT/DoH;
+  modern TLS remains deferred (TD-004).
+
+The Composer application and WYSIWYG HTML editor were removed. The legacy
+plaintext editor core remains only for HTML form text controls; mail/news stays
+disabled in `.mozconfig` (TD-008).
+
+The JavaScript site policy service can also be exercised in `xpcshell`:
+
+```bash
+cat > /tmp/js-policy-smoke.js <<'EOF'
+var p = Components.classes["@mozilla.org/javascript/site-policy;1"]
+  .getService(Components.interfaces.nsIJavascriptSitePolicy);
+print("sites=" + p.siteCount + " add=" + p.addSite("http://example.com/"));
+EOF
+MOZILLA_FIVE_HOME="$PWD/obj-x86_64/dist/bin" \
+LD_LIBRARY_PATH="$PWD/obj-x86_64/dist/lib" \
+./obj-x86_64/dist/bin/xpcshell /tmp/js-policy-smoke.js
+```
+
+For a browser beacon test, serve `tests/` over plain HTTP, add the site (or
+enable the localhost toggle for `127.0.0.1`), and check whether
+`GET /js-ran.png` appears in the HTTP server log.
+
 ## Testing
 
 The following commands are run from the repository root with the build-tree
@@ -263,6 +304,12 @@ successfully. Close the window normally to test shutdown.
 - **GTK2 clipboard:** the text/unicode clipboard service is registered for the
   global and primary selection clipboards. Advanced format conversions are
   present but not exhaustively tested.
+- **JavaScript policy:** page JavaScript is default-deny. Public HTTP
+  allowlisting requires resolver consensus and stored IP pins (TD-009); plain
+  DNS checks are unauthenticated and truncated DNS answers fail closed without
+  TCP fallback. HTTPS sites are not covered until TLS support is restored.
+- **Composer removed:** the WYSIWYG HTML editor and Composer UI are gone;
+  plaintext form controls remain functional (TD-008).
 - **Scope:** mail/news, LDAP, accessibility, Xprint, JSD, extensions, Java,
   and crypto are disabled in the current `.mozconfig`.
 - The legacy `-CreateProfile` command emits a nonzero exit status after

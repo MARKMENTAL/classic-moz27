@@ -106,6 +106,21 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 - **Context:** Release notes should be reproducible from local Git history without coupling to a hosted forge API or generating provider-specific links.
 - **Decision:** Use the pipx-installed `git-changelog` CLI with `.git-changelog.toml` and a local Jinja template that renders plain Markdown sections and short commit hashes only. Disable provider URL inference/ref parsing and generate release notes through `packaging/changelog/generate-release-notes.sh`; when given `--appimage`, recompute its SHA-256 and include local verification instructions.
 
+### TD-008: Composer / WYSIWYG Editor Removal
+- **Status:** `Accepted`
+- **Context:** ClassicMoz27 does not need the standalone HTML Composer application or the WYSIWYG HTML editing engine. HTML form text controls still require the legacy plaintext editor core.
+- **Decision:** Remove the Composer application UI, menus, preferences, themes, dialogs, HTML editor library, Composer embedding layer (`nsEditorShell`/`nsEditingSession`), editor box object, and editor-specific find hooks. Keep `editor/libeditor/base`, `text`, `editor/txmgr`, and `editor/txtsvc` with plaintext-only registration for text controls. Mail/news remains disabled; its unbuilt compose source still references the removed editor shell and would need a plaintext port if re-enabled.
+
+### TD-009: Default-Deny JavaScript and DNS-Pinned Site Policy
+- **Status:** `Accepted`
+- **Context:** Page JavaScript is disabled by default to reduce XSS and malicious-script exposure. Public HTTP sites need a narrow, user-approved exception; LAN, localhost, and local files are separate trust domains.
+- **Decision:** Disable page JavaScript globally (`javascript.enabled=false`, not consulted as an allow-all override). Add `nsJavascriptSitePolicy` in `caps` as the single owner of permission state:
+  - Public HTTP allowlist entries are added/re-approved only when the system resolver, `1.1.1.1`, and `8.8.8.8` return identical non-empty, globally routable A/AAAA address sets. The canonical set is pinned and rechecked against the system resolver at runtime and when the Scripts & Windows panel opens. Mismatch or DNS failure marks the site `needs-review`, disables JS, persists the state, and shows a yellow caution warning requiring re-approval.
+  - Public hostnames resolving to private/loopback addresses never inherit LAN/localhost trust.
+  - Independent default-off toggles control LAN (`javascript.allow.lan`), localhost (`javascript.allow.localhost`), and `file://` (`javascript.allow.file`) pages.
+  - Direct DNS queries use bounded UDP/53 timeouts, transaction-ID/source/question validation, and fail closed on malformed, truncated, or blocked responses. Truncated responses are rejected rather than accepted; TCP fallback is a follow-up.
+  - Plaintext DNS to the public resolvers is unauthenticated without DNSSEC/DoT/DoH (TLS remains deferred under TD-004); consensus is defense-in-depth, not cryptographic authentication. Public resolver queries also disclose visited domains.
+
 ---
 
 ## 6. Phased Bring-Up Milestones
@@ -116,6 +131,7 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 - [x] **Phase 4 — Full Suite Link & First Boot:** `classicmoz27` and `classicmoz27-bin` link, the app runs with ClassicMoz27 branding and `.classicmoz27` profile dir, and local HTML 4.01 plus plain HTTP smoke pages load and render in a GTK2 window.
 - [x] **Phase 5 — Hardening & Modernization:** Cleaned startup/shutdown assertions, removed `-fpermissive` with a full rebuild, and validated multi-window JS/DOM and navigation smoke tests. Modern HTTPS remains deferred (TD-004); GTK2 clipboard support and occasional late-shutdown debug diagnostics remain follow-up items.
 - [x] **Phase 6 — Misc Fixes:** Added the GTK2 text/unicode clipboard service (global and primary selection), cleaned late shutdown service lookups and JS component loader teardown so the component manager is not held past XPCOM shutdown, and added `README.md` for building, installing, running, and testing. Crypto/TLS remains deferred (TD-004); Xft/FreeType remain disabled; benign debug teardown diagnostics and Clang validation remain follow-ups.
+- [x] **Phase 7 — Hardening & Composer Removal:** Removed the Composer/WYSIWYG editor while retaining plaintext text-control editing; made JavaScript default-deny with a consensus-pinned public HTTP allowlist, separate LAN/localhost/file toggles, and yellow caution warning on IP changes. HTTPS/DNSSEC/DoH and a truncated-response TCP fallback remain follow-ups.
 
 ---
 
