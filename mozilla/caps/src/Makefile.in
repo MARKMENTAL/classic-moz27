@@ -55,6 +55,8 @@ CPPSRCS		= \
 		nsAggregatePrincipal.cpp \
 		nsJSPrincipals.cpp \
 		nsScriptSecurityManager.cpp \
+		nsJavascriptSitePolicy.cpp \
+		nsSiteDNSClient.cpp \
 		nsSecurityManagerFactory.cpp \
 		$(NULL)
 

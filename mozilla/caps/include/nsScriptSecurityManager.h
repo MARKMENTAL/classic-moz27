@@ -41,6 +41,7 @@
 #define _NS_SCRIPT_SECURITY_MANAGER_H_
 
 #include "nsIScriptSecurityManager.h"
+#include "nsIJavascriptSitePolicy.h"
 #include "nsIPrincipal.h"
 #include "jsapi.h"
 #include "jsdbgapi.h"
@@ -389,12 +390,6 @@ private:
     static jsval sCallerID;
     static jsval sEnabledID;
 
-    inline void
-    JSEnabledPrefChanged(nsISecurityPref* aSecurityPref);
-
-    static const char* sJSEnabledPrefName;
-    static const char* sJSMailEnabledPrefName;
-
     nsObjectHashtable* mOriginToPolicyMap;
     DomainPolicy* mDefaultPolicy;
     nsObjectHashtable* mCapabilities;
@@ -404,8 +399,7 @@ private:
     nsIPrincipal* mSystemPrincipal;
     nsCOMPtr<nsIPrincipal> mSystemCertificate;
     nsSupportsHashtable* mPrincipals;
-    PRBool mIsJavaScriptEnabled;
-    PRBool mIsMailJavaScriptEnabled;
+    nsCOMPtr<nsIJavascriptSitePolicy> mJSSitePolicy;
     PRBool mIsWritingPrefs;
     nsCOMPtr<nsIThreadJSContextStack> mJSContextStack;
     PRBool mNameSetRegistered;

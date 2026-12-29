@@ -42,6 +42,7 @@
 #include "nsIGenericFactory.h"
 #include "nsIScriptSecurityManager.h"
 #include "nsScriptSecurityManager.h"
+#include "nsJavascriptSitePolicy.h"
 #include "nsIPrincipal.h"
 #include "nsAggregatePrincipal.h"
 #include "nsCertificatePrincipal.h"
@@ -315,6 +316,7 @@ NS_GENERIC_FACTORY_CONSTRUCTOR(nsAggregatePrincipal)
 NS_GENERIC_FACTORY_CONSTRUCTOR(nsCertificatePrincipal)
 NS_GENERIC_FACTORY_CONSTRUCTOR(nsCodebasePrincipal)
 NS_GENERIC_FACTORY_CONSTRUCTOR(nsSecurityNameSet)
+NS_GENERIC_FACTORY_CONSTRUCTOR(nsJavascriptSitePolicy)
 NS_GENERIC_FACTORY_SINGLETON_CONSTRUCTOR(nsSystemPrincipal,
     nsScriptSecurityManager::SystemPrincipalSingletonConstructor)
 
@@ -446,6 +448,19 @@ static const nsModuleComponentInfo capsComponentInfo[] =
       NS_SECURITYNAMESET_CID,
       NS_SECURITYNAMESET_CONTRACTID,
       nsSecurityNameSetConstructor,
+      nsnull,
+      nsnull,
+      nsnull,
+      nsnull,
+      nsnull,
+      nsnull,
+      nsIClassInfo::MAIN_THREAD_ONLY
+    },
+
+    { NS_JAVASCRIPT_SITE_POLICY_CLASSNAME,
+      NS_JAVASCRIPT_SITE_POLICY_CID,
+      NS_JAVASCRIPT_SITE_POLICY_CONTRACTID,
+      nsJavascriptSitePolicyConstructor,
       nsnull,
       nsnull,
       nsnull,

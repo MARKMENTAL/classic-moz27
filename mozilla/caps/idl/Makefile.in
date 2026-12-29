@@ -36,6 +36,7 @@ XPIDLSRCS	= \
 		nsIAggregatePrincipal.idl \
 		nsISignatureVerifier.idl \
 		nsISecurityCheckedComponent.idl \
+		nsIJavascriptSitePolicy.idl \
 		$(NULL)
 
 include $(topsrcdir)/config/rules.mk

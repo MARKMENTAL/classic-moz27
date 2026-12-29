@@ -43,6 +43,7 @@
 #include "nsIScriptObjectPrincipal.h"
 #include "nsIScriptContext.h"
 #include "nsIURL.h"
+#include "nsIURI.h"
 #include "nsIJARURI.h"
 #include "nspr.h"
 #include "nsJSPrincipals.h"
@@ -1210,20 +1211,17 @@ nsScriptSecurityManager::CanExecuteScripts(JSContext* cx,
     //   This is for about: URLs, which are chrome but don't
     //   have the system principal
     nsresult rv;
-    if (!mIsJavaScriptEnabled)
+    nsCOMPtr<nsICodebasePrincipal> codebase(do_QueryInterface(aPrincipal));
+    if (codebase)
     {
-        nsCOMPtr<nsICodebasePrincipal> codebase(do_QueryInterface(aPrincipal));
-        if (codebase)
+        nsXPIDLCString origin;
+        rv = codebase->GetOrigin(getter_Copies(origin));
+        static const char chromePrefix[] = "chrome:";
+        if (NS_SUCCEEDED(rv) && origin &&
+            (PL_strncmp(origin, chromePrefix, sizeof(chromePrefix)-1) == 0))
         {
-            nsXPIDLCString origin;
-            rv = codebase->GetOrigin(getter_Copies(origin));
-            static const char chromePrefix[] = "chrome:";
-            if (NS_SUCCEEDED(rv) &&
-                (PL_strncmp(origin, chromePrefix, sizeof(chromePrefix)-1) == 0))
-            {
-                *result = PR_TRUE;
-                return NS_OK;
-            }
+            *result = PR_TRUE;
+            return NS_OK;
         }
     }
 
@@ -1238,19 +1236,34 @@ nsScriptSecurityManager::CanExecuteScripts(JSContext* cx,
             return NS_OK;
     }
 
-    //-- See if JS is disabled globally (via prefs)
-    *result = mIsJavaScriptEnabled;
-    if ((mIsJavaScriptEnabled != mIsMailJavaScriptEnabled) && docshell)
+    //-- Page scripts require a policy match (default deny).
+    if (!codebase)
     {
-        // Is this script running from mail?
-        PRUint32 appType;
-        rv = docshell->GetAppType(&appType);
-        if (NS_FAILED(rv)) return rv;
-        if (appType == nsIDocShell::APP_TYPE_MAIL)
-            *result = mIsMailJavaScriptEnabled;
-    }
-    if (!*result)
+        *result = PR_FALSE;
         return NS_OK;
+    }
+    nsCOMPtr<nsIURI> principalURI;
+    rv = codebase->GetURI(getter_AddRefs(principalURI));
+    if (NS_FAILED(rv) || !principalURI)
+    {
+        *result = PR_FALSE;
+        return NS_OK;
+    }
+    if (!mJSSitePolicy)
+    {
+        mJSSitePolicy = do_GetService(NS_JAVASCRIPT_SITE_POLICY_CONTRACTID, &rv);
+        if (NS_FAILED(rv) || !mJSSitePolicy)
+        {
+            *result = PR_FALSE;
+            return NS_OK;
+        }
+    }
+    rv = mJSSitePolicy->IsURLAllowed(principalURI, result);
+    if (NS_FAILED(rv) || !*result)
+    {
+        *result = PR_FALSE;
+        return NS_OK;
+    }
 
     //-- Check for a per-site policy
     static const char jsPrefGroupName[] = "javascript";
@@ -2161,9 +2174,6 @@ nsScriptSecurityManager::Observe(nsISupports* aObject, const char* aTopic,
     NS_ConvertUCS2toUTF8 messageStr(aMessage);
     const char *message = messageStr.get();
 
-    static const char jsPrefix[] = "javascript.";
-    if(PL_strncmp(message, jsPrefix, sizeof(jsPrefix)-1) == 0)
-        JSEnabledPrefChanged(mSecurityPref);
     if(PL_strncmp(message, sPolicyPrefix.get(), sPolicyPrefix.Length()) == 0)
         mPolicyPrefsChanged = PR_TRUE; // This will force re-initialization of the pref table
     else if((PL_strncmp(message, sPrincipalPrefix, sizeof(sPrincipalPrefix)-1) == 0) &&
@@ -2190,8 +2200,6 @@ nsScriptSecurityManager::nsScriptSecurityManager(void)
       mDefaultPolicy(nsnull),
       mCapabilities(nsnull),
       mSystemPrincipal(nsnull), mPrincipals(nsnull),
-      mIsJavaScriptEnabled(PR_FALSE),
-      mIsMailJavaScriptEnabled(PR_FALSE),
       mIsWritingPrefs(PR_FALSE),
       mNameSetRegistered(PR_FALSE),
       mPolicyPrefsChanged(PR_TRUE)
@@ -2694,23 +2702,6 @@ nsScriptSecurityManager::InitPrincipals(PRUint32 aPrefCount, const char** aPrefN
     return NS_OK;
 }
 
-const char* nsScriptSecurityManager::sJSEnabledPrefName = "javascript.enabled";
-const char* nsScriptSecurityManager::sJSMailEnabledPrefName = "javascript.allow.mailnews";
-
-inline void
-nsScriptSecurityManager::JSEnabledPrefChanged(nsISecurityPref* aSecurityPref)
-{
-    if (NS_FAILED(mSecurityPref->SecurityGetBoolPref(sJSEnabledPrefName,
-                                                     &mIsJavaScriptEnabled)))
-        // Default to enabled.
-        mIsJavaScriptEnabled = PR_TRUE;
-
-    if (NS_FAILED(mSecurityPref->SecurityGetBoolPref(sJSMailEnabledPrefName,
-                                                     &mIsMailJavaScriptEnabled)))
-        // Default to enabled.
-        mIsMailJavaScriptEnabled = PR_TRUE;
-}
-
 nsresult
 nsScriptSecurityManager::InitPrefs()
 {
@@ -2724,11 +2715,6 @@ nsScriptSecurityManager::InitPrefs()
     mSecurityPref = do_QueryInterface(mPrefBranch, &rv);
     NS_ENSURE_SUCCESS(rv, rv);
 
-    // Set the initial value of the "javascript.enabled" prefs
-    JSEnabledPrefChanged(mSecurityPref);
-    // set observer callbacks in case the value of the prefs change
-    prefBranchInternal->AddObserver(sJSEnabledPrefName, this, PR_FALSE);
-    prefBranchInternal->AddObserver(sJSMailEnabledPrefName, this, PR_FALSE);
     PRUint32 prefCount;
     char** prefNames;
 

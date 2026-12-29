@@ -355,8 +355,12 @@ pref("dom.disable_window_flip",             false);
 pref("dom.disable_window_move_resize",      false);
 pref("dom.disable_window_status_change",    false);
 
-pref("javascript.enabled",                  true);
+pref("javascript.enabled",                  false);
 pref("javascript.allow.mailnews",           false);
+pref("javascript.allow.lan",                false);
+pref("javascript.allow.localhost",          false);
+pref("javascript.allow.file",               false);
+pref("javascript.siteallow.list",           "");
 pref("javascript.options.strict",           false);
 pref("javascript.options.showInConsole",    true);
 

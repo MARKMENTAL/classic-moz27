@@ -1,0 +1,40 @@
+/* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * Permission policy for page JavaScript execution.
+ */
+#include "nsISupports.idl"
+#include "nsIURI.idl"
+
+%{C++
+#define NS_JAVASCRIPT_SITE_POLICY_CONTRACTID "@mozilla.org/javascript/site-policy;1"
+#define NS_JAVASCRIPT_SITE_POLICY_CLASSNAME "JavaScript Site Policy"
+#define NS_JAVASCRIPT_SITE_POLICY_CID \
+{ 0x8f3c2d1a, 0x7b6e, 0x4a59, { 0x9c, 0x14, 0x2e, 0x8f, 0x6a, 0x1b, 0x7d, 0x30 } }
+%}
+
+[scriptable, uuid(8f3c2d1a-7b6e-4a59-9c14-2e8f6a1b7d30)]
+interface nsIJavascriptSitePolicy : nsISupports
+{
+    readonly attribute boolean allowLAN;
+    readonly attribute boolean allowLocalhost;
+    readonly attribute boolean allowFile;
+
+    void setAllowLAN(in boolean aAllow);
+    void setAllowLocalhost(in boolean aAllow);
+    void setAllowFile(in boolean aAllow);
+
+    readonly attribute unsigned long siteCount;
+    ACString getSiteHost(in unsigned long aIndex);
+    unsigned long getSitePort(in unsigned long aIndex);
+    ACString getSiteApprovedIPs(in unsigned long aIndex);
+    ACString getSiteObservedIPs(in unsigned long aIndex);
+    unsigned long getSiteState(in unsigned long aIndex);
+    ACString getSiteError(in unsigned long aIndex);
+
+    // Returns an empty string on success, otherwise a stable error code.
+    ACString addSite(in ACString aInput);
+    ACString reapproveSite(in ACString aHost, in unsigned long aPort);
+    void removeSite(in ACString aHost, in unsigned long aPort);
+    void refreshSites();
+
+    boolean isURLAllowed(in nsIURI aURI);
+};
