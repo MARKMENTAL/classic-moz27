@@ -51,6 +51,19 @@
       </method>
       
     </implementation>
+
+    <handlers>
+      <handler event="keypress" key="a" modifiers="control" phase="capturing">
+        <![CDATA[
+          if (!event.altKey && !event.shiftKey && !event.metaKey) {
+            this.select();
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+          }
+        ]]>
+      </handler>
+    </handlers>
   </binding>
   
   <binding id="autocomplete-result-popup" extends="chrome://global/content/autocomplete.xml#autocomplete-result-popup">
