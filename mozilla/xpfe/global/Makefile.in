@@ -28,7 +28,7 @@ include $(DEPTH)/config/autoconf.mk
 
 DIRS		= resources
 
-CHROME_DEPS	= build.dtd
+CHROME_DEPS	= build.dtd about.html
 
 include $(topsrcdir)/config/rules.mk
 
@@ -42,11 +42,13 @@ CHROME_PLATFORM = unix
 endif
 endif
 
-GARBAGE		+= build.dtd
+GARBAGE		+= build.dtd about.html
 
-build.dtd: build.dtd.in $(DEPTH)/config/build_number
-	@$(RM) -f $@
-	$(PERL) -I$(topsrcdir)/config $(topsrcdir)/config/aboutime.pl $@ $(DEPTH)/config/build_number $<
+build.dtd: build.dtd.in $(DEPTH)/config/build_commit
+	python3 $(topsrcdir)/config/build_commit.py substitute $< $@ $(DEPTH)/config/build_commit
+
+about.html: $(srcdir)/resources/locale/en-US/about.html.in $(DEPTH)/config/build_commit
+	python3 $(topsrcdir)/config/build_commit.py substitute $< $@ $(DEPTH)/config/build_commit
 
 libs::
 	@$(REGCHROME) locale en-US/global-platform en-$(CHROME_PLATFORM).jar

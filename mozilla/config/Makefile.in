@@ -43,8 +43,8 @@ endif
 
 TARGETS		= $(HOST_PROGRAM) $(PROGRAM) $(PLSRCS:.pl=)
 
-# Generate the build number on the fly.
-TARGETS		+= build_number nsBuildID.h
+# Generate the build number and displayed commit ID on the fly.
+TARGETS		+= build_number nsBuildID.h build_commit
 
 ifdef USE_ELF_DYNSTR_GC
 TARGETS		+= elf-dynstr-gc
@@ -99,7 +99,7 @@ export:: $(TARGETS) $(HEADERS)
 	-rm -f $(FINAL_LINK_COMPS) $(FINAL_LINK_LIBS) $(FINAL_LINK_COMP_NAMES)
 	-rm -f $(DIST)/bin/chrome/chromelist.txt
 
-GARBAGE += build_number nsBuildID \
+GARBAGE += build_number nsBuildID build_commit \
 	$(FINAL_LINK_COMPS) $(FINAL_LINK_LIBS) $(FINAL_LINK_COMP_NAMES)
 
 ifneq ($(origin BUILD_OFFICIAL)_$(origin MOZILLA_OFFICIAL),undefined_undefined)
@@ -110,6 +110,9 @@ endif
 
 build_number: FORCE
 	$(PERL) -I$(srcdir) $(srcdir)/bdate.pl $@ $(_BN_OFFICIAL)
+
+build_commit: FORCE
+	python3 $(srcdir)/build_commit.py write $@ $(topsrcdir)
 
 nsBuildID.h: nsBuildID.h.in build_number 
 	$(RM) $@

@@ -69,6 +69,7 @@ h1 {
 <td id="mozver">
 <h1 id="mozlink">ClassicMoz27</h1>
 <p>Linux AMD64 port of Mozilla 1.0</p>
+<p>Build ID: @BUILD_COMMIT@</p>
 <p>ClassicMoz27 changes by Mark Robillard Jr (MARKMENTAL), 2026</p>
 <script type="application/x-javascript">
   // using try..catch to handle empty useragents and other cases where the regex fails to apply

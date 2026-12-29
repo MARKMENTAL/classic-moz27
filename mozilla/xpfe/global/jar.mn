@@ -97,7 +97,7 @@ en-US.jar:
     locale/en-US/global/accept2locale.properties    (resources/locale/en-US/accept2locale.properties) 
     locale/en-US/global/languageNames.properties    (resources/locale/en-US/languageNames.properties) 
     locale/en-US/global/regionNames.properties      (resources/locale/en-US/regionNames.properties) 
-    locale/en-US/global/about.html                  (resources/locale/en-US/about.html) 
+    locale/en-US/global/about.html                  (about.html)
     locale/en-US/global/commonDialogs.properties    (resources/locale/en-US/commonDialogs.properties) 
     locale/en-US/global/plugins.properties          (resources/locale/en-US/plugins.properties) 
     locale/en-US/global/nsTreeSorting.properties    (resources/locale/en-US/nsTreeSorting.properties)
