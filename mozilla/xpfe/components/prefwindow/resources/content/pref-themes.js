@@ -54,7 +54,7 @@ function classicChromeThemeInitUI()
     return;
   popup.setAttribute("classicChromeThemePopulated", "true");
 
-  var presets = ClassicChromeTheme.presets;
+  var presets = parent.ClassicChromeTheme.presets;
   for (var i = 0; i < presets.length; ++i) {
     var item = document.createElementNS("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul",
                                         "menuitem");
@@ -72,7 +72,7 @@ function classicChromeThemeSyncSelection()
     return;
 
   var popup = document.getElementById("classicChromeThemePopup");
-  var id = ClassicChromeTheme.getSelectedPresetID();
+  var id = parent.ClassicChromeTheme.getSelectedPresetID();
   for (var i = 0; i < popup.childNodes.length; ++i) {
     var item = popup.childNodes[i];
     if (item.nodeType == 1 && item.getAttribute("value") == id) {
@@ -104,7 +104,7 @@ function classicChromeThemeUpdateVisibility()
 
   var selectedItem = list.selectedItems.length ? list.selectedItems[0] : null;
   var skinName = selectedItem ? selectedItem.getAttribute("name") :
-                 (ClassicChromeTheme.isClassicSelected() ? "classic/1.0" : "");
+                 (parent.ClassicChromeTheme.isClassicSelected() ? "classic/1.0" : "");
   box.hidden = skinName != "classic/1.0";
   if (!box.hidden)
     classicChromeThemeSyncSelection();
@@ -115,7 +115,7 @@ function classicChromeThemeSelect()
   var list = document.getElementById("classicChromeTheme");
   if (!list || !list.selectedItem)
     return;
-  ClassicChromeTheme.setSelectedPresetID(list.selectedItem.getAttribute("value"));
+  parent.ClassicChromeTheme.setSelectedPresetID(list.selectedItem.getAttribute("value"));
 }
 
 function Startup()
@@ -193,8 +193,8 @@ function applySkin()
   }
 
   if (theme == data.name) return;
-  if (!theme && data.name == ClassicChromeTheme.CLASSIC_SKIN &&
-      ClassicChromeTheme.isClassicRuntimeSelected())
+  if (!theme && data.name == parent.ClassicChromeTheme.CLASSIC_SKIN &&
+      parent.ClassicChromeTheme.isClassicRuntimeSelected())
     return;
 
   var str = Components.classes["@mozilla.org/supports-wstring;1"]

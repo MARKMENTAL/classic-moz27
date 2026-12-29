@@ -43,7 +43,6 @@
   <stringbundle id="bundle_navigator"
                 src="chrome://navigator/locale/navigator.properties"/>
 
-  <script type="application/x-javascript" src="chrome://global/content/classicChromeThemes.js"/>
   <script type="application/x-javascript" src="chrome://communicator/content/pref/pref-themes.js"/>
 
   <description>&skinIntro.label;</description>
