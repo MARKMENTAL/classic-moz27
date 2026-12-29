@@ -54,6 +54,27 @@ h1 {
 :active {
   color: #f00;
 }
+h2 {
+  font-size: medium;
+  margin: 1em 0 0.25em;
+  text-align: center;
+}
+table.policy {
+  border-collapse: collapse;
+  margin: 0.5em auto;
+}
+table.policy th, table.policy td {
+  border: 1px solid #999;
+  padding: 0.2em 0.6em;
+}
+.status-yes {
+  color: #008000;
+  font-weight: bold;
+}
+.status-no {
+  color: #c00000;
+  font-weight: bold;
+}
 </style>
 </head>
 <body>
@@ -86,6 +107,46 @@ h1 {
 </tbody>
 </table>
 
+<h2>JavaScript Policy</h2>
+
+<table class="policy" id="localPolicyTable">
+<thead>
+<tr>
+<th scope="col">Local page type</th>
+<th scope="col">JavaScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN pages</td>
+<td id="policy-lan"></td>
+</tr>
+<tr>
+<td>Localhost pages</td>
+<td id="policy-localhost"></td>
+</tr>
+<tr>
+<td>Local files (file://)</td>
+<td id="policy-file"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Allowed Public HTTP Sites</h2>
+
+<table class="policy" id="publicSitesTable">
+<thead>
+<tr>
+<th scope="col">Site</th>
+<th scope="col">JavaScript</th>
+<th scope="col">Approved IPs</th>
+</tr>
+</thead>
+<tbody id="policy-public-sites">
+<tr><td colspan="3">Reading policy...</td></tr>
+</tbody>
+</table>
+
 <hr />
 
 <ul>
@@ -109,6 +170,87 @@ Consistent with 48 C.F.R. 12.212 and 48 C.F.R. 227.7202-1 through 227.7202-4
 (June 1995), all U.S. Government End Users acquire the Software with only 
 those rights set forth herein.
 </p>
+
+<script type="application/x-javascript">
+function SetPolicyStatus(cellId, enabled) {
+  var cell = document.getElementById(cellId);
+  if (!cell)
+    return;
+  while (cell.firstChild)
+    cell.removeChild(cell.firstChild);
+  cell.className = enabled ? "status-yes" : "status-no";
+  cell.appendChild(document.createTextNode(enabled ? "YES" : "NO"));
+}
+
+function AppendPolicyCell(row, text) {
+  var cell = document.createElement("td");
+  cell.appendChild(document.createTextNode(text));
+  row.appendChild(cell);
+  return cell;
+}
+
+function RenderJavascriptPolicy() {
+  var tbody = document.getElementById("policy-public-sites");
+  if (!tbody)
+    return;
+  while (tbody.firstChild)
+    tbody.removeChild(tbody.firstChild);
+  try {
+    var svc = Components.classes["@mozilla.org/javascript/site-policy;1"]
+      .getService(Components.interfaces.nsIJavascriptSitePolicy);
+    SetPolicyStatus("policy-lan", svc.allowLAN);
+    SetPolicyStatus("policy-localhost", svc.allowLocalhost);
+    SetPolicyStatus("policy-file", svc.allowFile);
+
+    var count = svc.siteCount;
+    if (count == 0) {
+      var emptyRow = document.createElement("tr");
+      var emptyCell = AppendPolicyCell(emptyRow,
+        "No allowed public HTTP sites.");
+      emptyCell.setAttribute("colspan", "3");
+      tbody.appendChild(emptyRow);
+      return;
+    }
+
+    for (var i = 0; i < count; i++) {
+      var row = document.createElement("tr");
+      var host = svc.getSiteHost(i);
+      var port = svc.getSitePort(i);
+      AppendPolicyCell(row, host + (port == 80 ? "" : ":" + port));
+
+      var state = svc.getSiteState(i);
+      var statusCell = document.createElement("td");
+      statusCell.className = state == 0 ? "status-yes" : "status-no";
+      statusCell.appendChild(document.createTextNode(
+        state == 0 ? "YES" : "NO (needs review)"));
+      row.appendChild(statusCell);
+
+      var approved = svc.getSiteApprovedIPs(i);
+      AppendPolicyCell(row, approved.replace(/,/g, ", "));
+      tbody.appendChild(row);
+    }
+  }
+  catch (e) {
+    var ids = ["policy-lan", "policy-localhost", "policy-file"];
+    for (var j = 0; j < ids.length; j++) {
+      var status = document.getElementById(ids[j]);
+      if (!status)
+        continue;
+      while (status.firstChild)
+        status.removeChild(status.firstChild);
+      status.removeAttribute("class");
+      status.appendChild(document.createTextNode("Unavailable"));
+    }
+    var unavailableRow = document.createElement("tr");
+    var unavailableCell = AppendPolicyCell(unavailableRow,
+      "Policy information unavailable.");
+    unavailableCell.setAttribute("colspan", "3");
+    tbody.appendChild(unavailableRow);
+  }
+}
+
+RenderJavascriptPolicy();
+</script>
 
 </body>
 </html>
