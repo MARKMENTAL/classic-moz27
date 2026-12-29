@@ -287,6 +287,18 @@ You should see a window titled `ClassicMoz27 Local HTML Smoke` and the build
 log should include a line showing that `classicmoz27-smoke.html` loaded
 successfully. Close the window normally to test shutdown.
 
+HTTP page with HTTPS subresources regression fixture:
+
+```bash
+python3 -m http.server 8123 --directory tests &
+./obj-x86_64/dist/bin/classicmoz27-bin -P smoke \
+  "http://127.0.0.1:8123/classicmoz27-http-https-subresources.html"
+```
+
+The HTTP document should load successfully and render its body; failed HTTPS
+stylesheet/script subresource requests must not report
+`Error loading URL http://... : 804b0033` for the HTTP document.
+
 ## Known Limitations and Notes
 
 - **Modern HTTPS/TLS is not implemented:** crypto/PSM is disabled (TD-004).
@@ -308,6 +320,15 @@ successfully. Close the window normally to test shutdown.
   allowlisting requires resolver consensus and stored IP pins (TD-009); plain
   DNS checks are unauthenticated and truncated DNS answers fail closed without
   TCP fallback. HTTPS sites are not covered until TLS support is restored.
+- **HTTPS subresources on HTTP pages:** opening an `http://` page that references
+  `https://` stylesheets, scripts, or other subresources fails those subresource
+  loads closed (no TLS support), but the HTTP document itself still loads and
+  reports success. Direct `https://` document navigation continues to show the
+  intentional “secure connection support is not included” message (TD-004).
+- **Chrome themes:** browser chrome theming is initialized directly by the
+  chrome window and remains active independently of page JavaScript settings;
+  preference-panel OK callbacks use the surviving parent preference window’s
+  `ClassicChromeTheme` helper (TD-010).
 - **Composer removed:** the WYSIWYG HTML editor and Composer UI are gone;
   plaintext form controls remain functional (TD-008).
 - **Scope:** mail/news, LDAP, accessibility, Xprint, JSD, extensions, Java,

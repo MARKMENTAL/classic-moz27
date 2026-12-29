@@ -90,7 +90,7 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 ### TD-004: TLS / NSS Strategy
 - **Status:** `Accepted`
 - **Context:** Mozilla 1.0's bundled NSS only speaks SSLv3 / TLS 1.0, which will fail against modern HTTPS servers.
-- **Decision:** Disable crypto/PSM and omit Java support during bring-up. Initial verification targets local files and plain HTTP only. Modern TLS 1.2/1.3 (via external proxy or NSS/mbedTLS shim) is deferred to Phase 5+.
+- **Decision:** Disable crypto/PSM and omit Java support during bring-up. Initial verification targets local files and plain HTTP only. Modern TLS 1.2/1.3 (via external proxy or NSS/mbedTLS shim) is deferred to Phase 5+. Since TLS socket providers are absent, actual HTTPS document navigation reports the intentional “secure connection support is not included” message; failed HTTPS subresources embedded in an HTTP page fail closed individually and must not turn the successfully loaded HTTP document into a failed document load.
 
 ### TD-005: Brand & Binary Naming (`ClassicMoz27`)
 - **Status:** `Accepted`
@@ -120,6 +120,11 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
   - Independent default-off toggles control LAN (`javascript.allow.lan`), localhost (`javascript.allow.localhost`), and `file://` (`javascript.allow.file`) pages.
   - Direct DNS queries use bounded UDP/53 timeouts, transaction-ID/source/question validation, and fail closed on malformed, truncated, or blocked responses. Truncated responses are rejected rather than accepted; TCP fallback is a follow-up.
   - Plaintext DNS to the public resolvers is unauthenticated without DNSSEC/DoT/DoH (TLS remains deferred under TD-004); consensus is defense-in-depth, not cryptographic authentication. Public resolver queries also disclose visited domains.
+
+### TD-010: Chrome Theme Initialization and Pref Panel Callback Lifetime
+- **Status:** `Accepted`
+- **Context:** Browser chrome theming must work independently of page JavaScript enablement, including when page scripts are default-deny. `classicChromeThemes.js` was previously reached in the main browser only through nested XUL overlays and relied on a window load listener; preference panel callbacks also referenced panel-local globals after the panel iframe navigated away.
+- **Decision:** Load `classicChromeThemes.js` directly from `navigator.xul` and explicitly call `ClassicChromeTheme.startupWindow(window)` / `shutdownWindow(window)` from `navigator.js` (using the existing idempotent guards). Treat the parent `pref.xul` window’s `ClassicChromeTheme` as the surviving helper for preference panels; `pref-themes.js` references `parent.ClassicChromeTheme` and `pref-themes.xul` does not load a second copy. The theme script remains a chrome document script and is not gated by page JavaScript policy.
 
 ---
 
