@@ -17,7 +17,7 @@ On Debian 13, install the compiler, GTK2, libIDL, X11, and archive tools:
 ```bash
 sudo apt-get update
 sudo apt-get install -y \
-  build-essential gcc-14 g++-14 \
+  build-essential gcc-14 g++-14 python3 \
   libgtk2.0-dev libglib2.0-dev libidl-dev \
   libx11-dev pkg-config zip unzip perl
 ```
@@ -37,7 +37,7 @@ For AppImage packaging and release-note generation, also ensure ImageMagick,
 Python 3, and `git-changelog` are available:
 
 ```bash
-sudo apt-get install -y imagemagick python3
+sudo apt-get install -y imagemagick
 pipx install git-changelog
 ```
 
@@ -70,6 +70,17 @@ local Autoconf 2.13 before reconfiguring:
 cd mozilla
 ../.tools/autoconf-2.13/bin/autoconf
 ```
+
+## Build ID and Version Display
+
+The displayed Build ID in the browser window title and the `about:` page is the
+current 12-character Git commit ID (`git rev-parse --short=12 HEAD`), generated
+at build time by `mozilla/config/build_commit.py`. It appears as
+`Build ID: <commit-id>` in the title and immediately below the AMD64 port line
+on `about:`. If Git metadata is unavailable, the generator falls back to
+`0000000000`. Python 3 is required for build-ID and `about:` page generation;
+the internal numeric `NS_BUILD_ID` used by XPInstall/component autoregistration
+remains separate from the displayed commit ID.
 
 ## Install
 
@@ -329,6 +340,9 @@ stylesheet/script subresource requests must not report
   chrome window and remains active independently of page JavaScript settings;
   preference-panel OK callbacks use the surviving parent preference window’s
   `ClassicChromeTheme` helper (TD-010).
+- **Address bar selection:** `Ctrl+A` and `Alt+A` both select the entire URL in
+  the address bar (`Ctrl+C`/`Ctrl+X` then work on the full URL). Other text
+  fields retain the existing Unix text-control bindings.
 - **Composer removed:** the WYSIWYG HTML editor and Composer UI are gone;
   plaintext form controls remain functional (TD-008).
 - **Scope:** mail/news, LDAP, accessibility, Xprint, JSD, extensions, Java,

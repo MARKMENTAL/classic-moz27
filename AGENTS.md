@@ -33,7 +33,7 @@
 ## 3. Target Environment & Toolchain
 - **OS:** Modern Linux (x86_64; tested on Debian 13 / Trixie and Gentoo-like environments)
 - **Compilers:** Modern GCC (13+/14+) or Clang (17+/18+)
-- **Build System:** Legacy GNU Autotools (`autoconf 2.13` era) + GNU Make + Perl 5
+- **Build System:** Legacy GNU Autotools (`autoconf 2.13` era) + GNU Make + Perl 5 + Python 3
 - **Key Library Hurdles to Track:**
   - `glibc` modern headers (removed/deprecated functions, stricter prototypes)
   - `GTK+ 1.2` / `GDK` / `Xlib` / `Motif` (depending on toolkit target: GTK1 shim, Qt/X11, or GTK2/X11 port)
@@ -125,6 +125,11 @@ Log all architectural and build decisions here using the format: `TD-XXX — Tit
 - **Status:** `Accepted`
 - **Context:** Browser chrome theming must work independently of page JavaScript enablement, including when page scripts are default-deny. `classicChromeThemes.js` was previously reached in the main browser only through nested XUL overlays and relied on a window load listener; preference panel callbacks also referenced panel-local globals after the panel iframe navigated away.
 - **Decision:** Load `classicChromeThemes.js` directly from `navigator.xul` and explicitly call `ClassicChromeTheme.startupWindow(window)` / `shutdownWindow(window)` from `navigator.js` (using the existing idempotent guards). Treat the parent `pref.xul` window’s `ClassicChromeTheme` as the surviving helper for preference panels; `pref-themes.js` references `parent.ClassicChromeTheme` and `pref-themes.xul` does not load a second copy. The theme script remains a chrome document script and is not gated by page JavaScript policy.
+
+### TD-011: Commit-ID Build Display and Address Bar Ctrl+A
+- **Status:** `Accepted`
+- **Context:** The title bar and `about:` page displayed the legacy numeric `build_number` value (`0000000000` for developer builds). The main URL bar is a XUL textbox wrapping an HTML input, and on Unix the HTML input bindings map Ctrl+A to Emacs `cmd_beginLine` while Alt+A maps to `cmd_selectAll`.
+- **Decision:** Add a standard-library-only Python 3 helper (`mozilla/config/build_commit.py`) that derives a 12-character commit ID via `git rev-parse --short=12 HEAD` (falling back to `0000000000` without Git metadata) and substitutes it into generated `build.dtd` and generated `about.html` from templates. Leave numeric `NS_BUILD_ID`/`config/build_number` generation unchanged for XPInstall and component autoregistration. Add a URL-bar-scoped capturing keypress handler in `urlbarBindings.xml#urlbar` for Ctrl+A select-all, leaving Alt+A and non-address-bar text field bindings unchanged.
 
 ---
 
