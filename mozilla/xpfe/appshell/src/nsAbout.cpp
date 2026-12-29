@@ -41,7 +41,6 @@
 #include "nsCOMPtr.h"
 #include "nsIURI.h"
 #include "nsNetCID.h"
-#include "nsIScriptSecurityManager.h"
 #include "nsLiteralString.h"
 
 static NS_DEFINE_CID(kIOServiceCID, NS_IOSERVICE_CID);
@@ -59,23 +58,13 @@ nsAbout::NewChannel(nsIURI *aURI, nsIChannel **result)
         return rv;
 
     nsCOMPtr<nsIChannel> tempChannel;
-   	rv = ioService->NewChannel(NS_LITERAL_CSTRING(kURI), nsnull, nsnull, getter_AddRefs(tempChannel));
-
-    nsCOMPtr<nsIScriptSecurityManager> securityManager = 
-             do_GetService(NS_SCRIPTSECURITYMANAGER_CONTRACTID, &rv);
+    rv = ioService->NewChannel(NS_LITERAL_CSTRING(kURI), nsnull, nsnull, getter_AddRefs(tempChannel));
     if (NS_FAILED(rv))
         return rv;
 
-    nsCOMPtr<nsIPrincipal> principal;
-    rv = securityManager->GetCodebasePrincipal(aURI, getter_AddRefs(principal));
-    if (NS_FAILED(rv))
-        return rv;
-
-    nsCOMPtr<nsISupports> owner = do_QueryInterface(principal);
-    rv = tempChannel->SetOwner(owner);
     *result = tempChannel.get();
     NS_ADDREF(*result);
-    return rv;
+    return NS_OK;
 }
 
 NS_METHOD
