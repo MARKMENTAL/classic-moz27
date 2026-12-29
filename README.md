@@ -262,6 +262,13 @@ Windows** preferences panel provides:
   outbound port 53 are refused. Plaintext DNS consensus is not DNSSEC/DoT/DoH;
   modern TLS remains deferred (TD-004).
 
+The `about:` page displays the browser User-Agent and a read-only summary of
+this policy: green `YES` / red `NO` statuses for LAN, localhost, and `file://`
+JavaScript, plus the allowed public HTTP sites with their current
+enabled/needs-review state and approved IP addresses. The page reads the
+current policy state on load and has no profile or DNS side effects; changing
+settings and rechecking DNS remain in **Advanced → Scripts & Windows**.
+
 The Composer application and WYSIWYG HTML editor were removed. The legacy
 plaintext editor core remains only for HTML form text controls; mail/news stays
 disabled in `.mozconfig` (TD-008).
@@ -331,6 +338,13 @@ python3 -m http.server 8123 --directory tests &
 The HTTP document should load successfully and render its body; failed HTTPS
 stylesheet/script subresource requests must not report
 `Error loading URL http://... : 804b0033` for the HTTP document.
+
+About page regression checks (the generated-output checks run when the build
+tree exists):
+
+```bash
+python3 tests/test-about-page.py
+```
 
 ## Known Limitations and Notes
 
