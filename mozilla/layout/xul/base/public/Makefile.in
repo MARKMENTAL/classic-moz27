@@ -45,7 +45,6 @@ XPIDLSRCS=      nsIBoxObject.idl                  \
                 nsIMenuBoxObject.idl \
                 nsIBrowserBoxObject.idl \
                 nsIIFrameBoxObject.idl \
-                nsIEditorBoxObject.idl \
                 nsIListBoxObject.idl \
                 $(NULL)
 

@@ -66,7 +66,6 @@
 
 #include "nsFindComponent.h"
 #include "nsIFindAndReplace.h"
-#include "nsIEditor.h"
 
 #include "nsIGenericFactory.h"
 
@@ -120,7 +119,6 @@ NS_IMPL_ISUPPORTS1( nsFindComponent::Context, nsISearchContext)
 
 NS_IMETHODIMP
 nsFindComponent::Context::Init( nsIDOMWindowInternal *aWindow,
-                 nsIEditorShell* aEditorShell,
                  const nsString& lastSearchString,
                  const nsString& lastReplaceString,
                  PRBool lastCaseSensitive,
@@ -130,7 +128,6 @@ nsFindComponent::Context::Init( nsIDOMWindowInternal *aWindow,
   if (!aWindow)
     return NS_ERROR_INVALID_ARG;
 	
-  mEditorShell     = aEditorShell;				// don't AddRef
   mTargetWindow    = aWindow;			// don't AddRef
   mSearchString    = lastSearchString;
   mReplaceString   = lastReplaceString;
@@ -170,19 +167,6 @@ nsFindComponent::Context::MakeTSDocument(nsIDOMWindowInternal* aWindow, nsITextS
   if (NS_FAILED(rv) || !tempDoc)
     return rv;
 
-  if (mEditorShell)
-  {
-    nsCOMPtr<nsIEditor> editor;
-    rv = mEditorShell->GetEditor(getter_AddRefs(editor));
-    if (NS_FAILED(rv))
-      return rv;
-    if (!editor)
-      return NS_ERROR_FAILURE;
-    rv = tempDoc->InitWithEditor(editor);
-    if (NS_FAILED(rv))
-      return rv;
-  }
-  else
   {
     nsCOMPtr<nsIScriptGlobalObject> globalObj = do_QueryInterface(aWindow, &rv);
     if (NS_FAILED(rv) || !globalObj)
@@ -481,7 +465,7 @@ nsFindComponent::~nsFindComponent()
 }
 
 NS_IMETHODIMP
-nsFindComponent::CreateContext( nsIDOMWindowInternal *aWindow, nsIEditorShell* aEditorShell,
+nsFindComponent::CreateContext( nsIDOMWindowInternal *aWindow,
                                 nsISupports **aResult )
 {
 
@@ -497,7 +481,6 @@ nsFindComponent::CreateContext( nsIDOMWindowInternal *aWindow, nsIEditorShell* a
     newContext->AddRef();
 
     nsresult	rv = newContext->Init( aWindow,
-                        aEditorShell,
                         mLastSearchString,
                         mLastReplaceString,
                         mLastCaseSensitive,
@@ -700,8 +683,7 @@ nsFindComponent::ReplaceNext( nsISupports *aContext, PRBool aAllOccurrences, PRB
 
 NS_IMETHODIMP
 nsFindComponent::ResetContext( nsISupports *aContext,
-                               nsIDOMWindowInternal *aNewWindow,
-                               nsIEditorShell* aEditorShell )
+                               nsIDOMWindowInternal *aNewWindow )
 {
   NS_ENSURE_ARG(aContext);
   NS_ENSURE_ARG(aNewWindow);

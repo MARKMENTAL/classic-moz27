@@ -3148,19 +3148,6 @@ if test "$ACCESSIBILITY"; then
 fi
 
 dnl ========================================================
-dnl Libeditor can be build as plaintext-only,
-dnl or as a full html and text editing component.
-dnl We build both by default.
-dnl ========================================================
-MOZ_PLAINTEXT_EDITOR_ONLY=
-MOZ_ARG_ENABLE_BOOL(plaintext-editor-only,
-[  --enable-plaintext-editor-only
-                          Allow only plaintext editing],
-  MOZ_PLAINTEXT_EDITOR_ONLY=1 )
-dnl Note the #define is MOZILLA, not MOZ, for compat with the Mac build.
-AC_SUBST(MOZ_PLAINTEXT_EDITOR_ONLY)
-
-dnl ========================================================
 dnl = Enable compilation of specific extension modules
 dnl ========================================================
 

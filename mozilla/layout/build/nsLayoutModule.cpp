@@ -179,7 +179,6 @@ extern nsresult NS_NewBoxObject(nsIBoxObject** aResult);
 extern nsresult NS_NewListBoxObject(nsIBoxObject** aResult);
 extern nsresult NS_NewScrollBoxObject(nsIBoxObject** aResult);
 extern nsresult NS_NewMenuBoxObject(nsIBoxObject** aResult);
-extern nsresult NS_NewEditorBoxObject(nsIBoxObject** aResult);
 extern nsresult NS_NewPopupBoxObject(nsIBoxObject** aResult);
 extern nsresult NS_NewBrowserBoxObject(nsIBoxObject** aResult);
 extern nsresult NS_NewIFrameBoxObject(nsIBoxObject** aResult);
@@ -223,7 +222,6 @@ MAKE_CTOR(CreateNewListBoxObject,       nsIBoxObject,           NS_NewListBoxObj
 MAKE_CTOR(CreateNewMenuBoxObject,       nsIBoxObject,           NS_NewMenuBoxObject)
 MAKE_CTOR(CreateNewPopupBoxObject,      nsIBoxObject,           NS_NewPopupBoxObject)
 MAKE_CTOR(CreateNewBrowserBoxObject,    nsIBoxObject,           NS_NewBrowserBoxObject)
-MAKE_CTOR(CreateNewEditorBoxObject,     nsIBoxObject,           NS_NewEditorBoxObject)
 MAKE_CTOR(CreateNewIFrameBoxObject,     nsIBoxObject,           NS_NewIFrameBoxObject)
 MAKE_CTOR(CreateNewScrollBoxObject,     nsIBoxObject,           NS_NewScrollBoxObject)
 MAKE_CTOR(CreateNewTreeBoxObject,       nsIBoxObject,           NS_NewTreeBoxObject)
@@ -309,11 +307,6 @@ static const nsModuleComponentInfo gComponents[] = {
     NS_BROWSERBOXOBJECT_CID,
     "@mozilla.org/layout/xul-boxobject-browser;1",
     CreateNewBrowserBoxObject },
-
-  { "XUL Editor Box Object",
-    NS_EDITORBOXOBJECT_CID,
-    "@mozilla.org/layout/xul-boxobject-editor;1",
-    CreateNewEditorBoxObject },
 
   { "XUL Iframe Object",
     NS_IFRAMEBOXOBJECT_CID,

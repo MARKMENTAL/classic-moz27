@@ -39,7 +39,6 @@ REQUIRES	= xpcom \
 		  layout \
 		  content \
 		  widget \
-		  editor \
 		  necko \
 		  txtsvc \
 		  docshell \

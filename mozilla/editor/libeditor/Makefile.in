@@ -26,13 +26,7 @@ VPATH		= @srcdir@
 
 include $(DEPTH)/config/autoconf.mk
 
-ifdef MOZ_PLAINTEXT_EDITOR_ONLY
-HTML_DIR	= 
-else
-HTML_DIR	= html
-endif
-
-DIRS		= base text $(HTML_DIR) build
+DIRS		= base text build
 
 
 include $(topsrcdir)/config/rules.mk

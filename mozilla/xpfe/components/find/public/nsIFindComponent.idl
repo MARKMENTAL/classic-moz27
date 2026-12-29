@@ -35,11 +35,12 @@
  *
  * ***** END LICENSE BLOCK ***** */
 
-#include "nsIEditorShell.idl"
+#include "nsISupports.idl"
+
+interface nsIDOMWindowInternal;
 
 %{C++
 class nsIDOMWindowInternal;
-class nsIEditorShell;
 %}
 
 /*----------------------------- nsIFindComponent ------------------------------
@@ -86,7 +87,7 @@ class nsIEditorShell;
     | Clients do have to call Release() when they're no longer interested in  |
     | this search context.                                                    |
     -------------------------------------------------------------------------*/
-    nsISupports createContext(in nsIDOMWindowInternal aWindow, in nsIEditorShell aEditor);
+    nsISupports createContext(in nsIDOMWindowInternal aWindow);
 
     /*--------------------------------- Find ----------------------------------
     | Finds the "first" occurrence of a string in the given search context    |
@@ -132,8 +133,7 @@ class nsIEditorShell;
     | this will be the equivalent of calling Release() on the old context and |
     | then creating a new one for aNewWebShell.                               |
     --------------------------------------------------------------------------*/
-    void resetContext(in nsISupports aContext, in nsIDOMWindowInternal aWindow,
-                                  in nsIEditorShell aEditor );
+    void resetContext(in nsISupports aContext, in nsIDOMWindowInternal aWindow);
 };
 
 %{C++

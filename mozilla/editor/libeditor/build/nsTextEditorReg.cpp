@@ -41,7 +41,6 @@
 #include "nsEditorCID.h"
 #include "nsEditor.h"           // for gInstanceCount
 #include "nsPlaintextEditor.h"
-#include "nsEditorService.h" 
 #include "nsEditorController.h" //CID
 
 ////////////////////////////////////////////////////////////////////////
@@ -51,7 +50,6 @@
 //
 
 NS_GENERIC_FACTORY_CONSTRUCTOR(nsEditorController)
-NS_GENERIC_FACTORY_CONSTRUCTOR(nsEditorService)
 
 NS_GENERIC_FACTORY_CONSTRUCTOR(nsPlaintextEditor)
 

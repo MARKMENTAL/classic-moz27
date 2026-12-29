@@ -85,7 +85,6 @@ public:
         Context();
         virtual ~Context();
         NS_IMETHOD Init( nsIDOMWindowInternal *aWindow,
-                         nsIEditorShell* aEditorShell,
                          const nsString& lastSearchString,
                          const nsString& lastReplaceString,
                          PRBool lastCaseSensitive,
@@ -100,7 +99,6 @@ public:
         NS_IMETHOD  MakeTSDocument(nsIDOMWindowInternal* aWindow, nsITextServicesDocument** aDoc);
 
         nsIDOMWindowInternal*     mTargetWindow; // weak link. Don't hold a reference
-        nsIEditorShell*   mEditorShell;          // weak link. Don't hold a reference
         nsCOMPtr<nsIFindAndReplace> mTSFind;
         nsString       mSearchString;
         nsString       mReplaceString;
