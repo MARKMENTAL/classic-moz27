@@ -693,51 +693,51 @@ mozTXTToHTMLConv::GlyphHit(const PRUnichar * aInString, PRInt32 aInLength, PRBoo
         (
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(":-)").get(),  3,
-                   "<img src=\"chrome://editor/content/images/smile_n.gif\" alt=\":-)\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-)",
                    outputHTML, glyphTextLen)       ||
           
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(":)").get(),   2,
-                   "<img src=\"chrome://editor/content/images/smile_n.gif\" alt=\":)\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":)",
                    outputHTML, glyphTextLen)        ||
           
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(":-D").get(),  3,
-                   "<img src=\"chrome://editor/content/images/laughing_n.gif\" alt=\":-D\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-D",
                    outputHTML, glyphTextLen)    ||
           
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(":-(").get(),  3,
-                   "<img src=\"chrome://editor/content/images/frown_n.gif\" alt=\":-(\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-(",
                    outputHTML, glyphTextLen)       ||
           
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(":(").get(),   2,
-                   "<img src=\"chrome://editor/content/images/frown_n.gif\" alt=\":(\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":(",
                    outputHTML, glyphTextLen)        ||
           
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(":-[").get(),  3,
-                   "<img src=\"chrome://editor/content/images/embarrassed_n.gif\" alt=\":-[\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-[",
                    outputHTML, glyphTextLen) ||
           
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(";-)").get(),  3,
-                   "<img src=\"chrome://editor/content/images/wink_n.gif\" alt=\";-)\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ";-)",
                    outputHTML, glyphTextLen)        ||
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(";)").get(),   2,
-                   "<img src=\"chrome://editor/content/images/wink_n.gif\" alt=\";)\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ";)",
                    outputHTML, glyphTextLen)         ||
           
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(":-\\").get(), 3,
-                   "<img src=\"chrome://editor/content/images/undecided_n.gif\" alt=\":-\\\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-\\",
                    outputHTML, glyphTextLen)  ||
           
           SmilyHit(aInString, aInLength, col0,
                    NS_LITERAL_STRING(":-P").get(),  3,
-                   "<img src=\"chrome://editor/content/images/tongue_n.gif\" alt=\":-P\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-P",
                    outputHTML, glyphTextLen)
           
 
@@ -762,52 +762,52 @@ mozTXTToHTMLConv::GlyphHit(const PRUnichar * aInString, PRInt32 aInLength, PRBoo
         (
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(":-)").get(),  3,
-                   "<img src=\"chrome://editor/content/images/smile_n.gif\" alt=\":-)\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-)",
                    outputHTML, glyphTextLen)       ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(":)").get(),   2,
-                   "<img src=\"chrome://editor/content/images/smile_n.gif\" alt=\":)\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":)",
                    outputHTML, glyphTextLen)        ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(":-D").get(),  3,
-                   "<img src=\"chrome://editor/content/images/laughing_n.gif\" alt=\":-D\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-D",
                    outputHTML, glyphTextLen)    ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(":-(").get(),  3,
-                   "<img src=\"chrome://editor/content/images/frown_n.gif\" alt=\":-(\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-(",
                    outputHTML, glyphTextLen)       ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(":(").get(),   2,
-                   "<img src=\"chrome://editor/content/images/frown_n.gif\" alt=\":(\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":(",
                    outputHTML, glyphTextLen)        ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(":-[").get(),  3,
-                   "<img src=\"chrome://editor/content/images/embarrassed_n.gif\" alt=\":-[\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-[",
                    outputHTML, glyphTextLen) ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(";-)").get(),  3,
-                   "<img src=\"chrome://editor/content/images/wink_n.gif\" alt=\";-)\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ";-)",
                    outputHTML, glyphTextLen)        ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(";)").get(),   2,
-                   "<img src=\"chrome://editor/content/images/wink_n.gif\" alt=\";)\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ";)",
                    outputHTML, glyphTextLen)         ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(":-\\").get(), 3,
-                   "<img src=\"chrome://editor/content/images/undecided_n.gif\" alt=\":-\\\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-\\",
                    outputHTML, glyphTextLen)  ||
           
           SmilyHit(aInString, aInLength, PR_FALSE,
                    NS_LITERAL_STRING(":-P").get(),  3,
-                   "<img src=\"chrome://editor/content/images/tongue_n.gif\" alt=\":-P\" class=\"moz-txt-smily\" height=19 width=19 align=ABSCENTER>",
+                   ":-P",
                    outputHTML, glyphTextLen)
           
 

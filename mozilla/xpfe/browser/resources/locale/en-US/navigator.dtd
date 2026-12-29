@@ -16,9 +16,6 @@
 <!ENTITY openFileCmd.label "Open File...">
 <!ENTITY openFileCmd.accesskey "o">
 <!ENTITY openFileCmd.commandkey "o">
-<!ENTITY editPageCmd.label "Edit Page">
-<!ENTITY editPageCmd.accesskey "E">
-<!ENTITY editPageCmd.commandkey "e">
 <!ENTITY editFrameCmd.label "Edit Frame">
 <!ENTITY editFrameCmd.accesskey "m">
 <!ENTITY editFrameSetCmd.label "Edit Frameset">

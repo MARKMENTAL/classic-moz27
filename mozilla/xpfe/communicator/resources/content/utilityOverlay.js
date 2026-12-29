@@ -41,11 +41,6 @@
  * for shared application glue for the Communicator suite of applications
  **/
 
-/*
-  Note: All Editor/Composer-related methods have been moved to editorApplicationOverlay.js,
-  so app windows that require those must include editorNavigatorOverlay.xul
-*/
-
 /**
  * Go into online/offline mode
  **/

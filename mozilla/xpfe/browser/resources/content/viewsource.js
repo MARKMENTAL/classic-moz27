@@ -145,14 +145,6 @@ function ViewSourceClose()
   window.close();
 }
 
-// Strips the |view-source:| for editPage()
-function ViewSourceEditPage()
-{
-  var url = window._content.location.href;
-  url = url.substring(12,url.length);
-  editPage(url,window, false);
-}
-
 // Strips the |view-source:| for saveURL()
 function ViewSourceSavePage()
 {

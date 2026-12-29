@@ -37,24 +37,6 @@ function MailMultiplexHandler(event)
     }
 }
 
-function ComposerMultiplexHandler(event)
-{
-    var node = event.target;
-    var name = node.getAttribute('name');
-
-    if (name == 'detectorGroup') {
-        ComposerSelectDetector(event, true);
-    } else if (name == 'charsetGroup') {
-        var charset = node.getAttribute('id');
-        charset = charset.substring('charset.'.length, charset.length)
-        EditorSetDocumentCharacterSet(charset);
-    } else if (name == 'charsetCustomize') {
-        //do nothing - please remove this else statement, once the charset prefs moves to the pref window
-    } else {
-        SetForcedEditorCharset(node.getAttribute('id'));
-    }
-}
-
 function SetDefaultCharacterSet(charset)
 {
     dump("Charset Overlay menu item pressed: " + charset + "\n");
@@ -81,32 +63,6 @@ function SelectDetector(event, doReload)
         pref.setComplexValue("intl.charset.detector",
                              Components.interfaces.nsISupportsWString, str);
         if (doReload) window._content.location.reload();
-    }
-    catch (ex) {
-        dump("Failed to set the intl.charset.detector preference.\n");
-    }
-}
-
-function ComposerSelectDetector(event)
-{
-    //dump("Charset Detector menu item pressed: " + event.target.getAttribute('id') + "\n");
-
-    var uri =  event.target.getAttribute("id");
-    var prefvalue = uri.substring('chardet.'.length, uri.length);
-    if ("off" == prefvalue) { // "off" is special value to turn off the detectors
-        prefvalue = "";
-    }
-
-    try {
-        var pref = Components.classes["@mozilla.org/preferences-service;1"]
-                             .getService(Components.interfaces.nsIPrefBranch);
-        var str =  Components.classes["@mozilla.org/supports-wstring;1"]
-                             .createInstance(Components.interfaces.nsISupportsWString);
-
-        str.data = prefvalue;
-        pref.setComplexValue("intl.charset.detector",
-                             Components.interfaces.nsISupportsWString, str);
-        editorShell.LoadUrl(editorShell.editorDocument.location);    
     }
     catch (ex) {
         dump("Failed to set the intl.charset.detector preference.\n");
@@ -216,25 +172,6 @@ function charsetLoadListener (event)
 }
 
 
-function composercharsetLoadListener (event)
-{
-    var charset = window._content.document.characterSet;
-
- 
-    if (charset.length > 0 ) {
-       gCharsetMenu.SetCurrentComposerCharset(charset);
-    }
- }
-
-function SetForcedEditorCharset(charset)
-{
-    if (charset.length > 0 ) {
-       gCharsetMenu.SetCurrentComposerCharset(charset);
-    }
-    EditorSetDocumentCharacterSet(charset);
-}
-
-
 var gLastMailCharset = null;
 
 function mailCharsetLoadListener (event)
@@ -265,12 +202,4 @@ else
         if (messageContent)
             messageContent.addEventListener("load", mailCharsetLoadListener, true);
     }
-    else
-    if (window && arrayOfStrings[0] == "composer") 
-    {
-        contentArea = window.document.getElementById("appcontent");
-        if (contentArea)
-            contentArea.addEventListener("load", composercharsetLoadListener, true);
-    }
-
 }

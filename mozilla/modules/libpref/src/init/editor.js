@@ -35,49 +35,6 @@
  *
  * ***** END LICENSE BLOCK ***** */
 
-pref("editor.author",                       "");
-
-pref("editor.use_custom_colors",            false);
-pref("editor.text_color",                   "#000000");
-pref("editor.link_color",                   "#0000FF");
-pref("editor.active_link_color",            "#000088");
-pref("editor.followed_link_color",          "#FF0000");
-pref("editor.background_color",             "#FFFFFF");
-pref("editor.use_background_image",         false);
-localDefPref("editor.background_image",     "");
-pref("editor.use_custom_default_colors", 1);
-
-localDefPref("editor.hrule.height",         2);
-localDefPref("editor.hrule.width",          100);
-pref("editor.hrule.width_percent",          true);
-pref("editor.hrule.shading",                true);
-pref("editor.hrule.align",                  1); // center
-
-pref("editor.table.maintain_structure", true);
-
-pref("editor.prettyprint", true);
-
 pref("editor.htmlWrapColumn", 72);
-
-pref("editor.throbber.url","chrome://editor-region/locale/region.properties");
-
-pref("editor.auto_save",                    false);
-pref("editor.auto_save_delay",              10);    // minutes
-pref("editor.use_html_editor",              0);
-pref("editor.html_editor",                  "");
-pref("editor.use_image_editor",             0);
-pref("editor.image_editor",                 "");
-
 pref("editor.singleLine.pasteNewlines",     1);
-
-pref("editor.history.url_maximum", 10);
-
 pref("editor.quotesPreformatted",            false);
-
-pref("editor.publish.",                      "");
-pref("editor.lastFileLocation.image",        "");
-pref("editor.lastFileLocation.html",         "");
-pref("editor.use_css",                       false);
-pref("editor.css.default_length_unit",       "px");
-pref("editor.save_associated_files",         true);
-pref("editor.always_show_publish_dialog",    false);

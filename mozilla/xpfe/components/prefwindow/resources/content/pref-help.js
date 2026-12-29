@@ -19,8 +19,6 @@ var fm = {
   "chrome://messenger/content/messengercompose/pref-composing_messages.xul": "mail_prefs_messages",
   "chrome://messenger/content/messengercompose/pref-formatting.xul": "mail_prefs_formatting",
   "chrome://messenger/content/addressbook/pref-addressing.xul": "nav_view",
-  "chrome://editor/content/pref-composer.xul": "composer_prefs_general",
-  "chrome://editor/content/pref-editing.xul":  "composer_prefs_newpage",
   "chrome://messenger/content/pref-mailnews.xul": "mail_prefs_general",
   "chrome://messenger/content/pref-viewing_messages.xul": "mail_prefs_display",
   "chrome://messenger/content/messengercompose/pref-composing_messages.xul": "mail_prefs_messages",

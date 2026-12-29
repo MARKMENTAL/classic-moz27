@@ -5,7 +5,6 @@
 <!ENTITY newWindow.label "New Navigator window">
 <!ENTITY newTab.label "New Navigator tab">
 <!ENTITY topWindow.label "Current Navigator window">
-<!ENTITY editNewWindow.label "New Composer window">
 <!ENTITY cancel.label "Cancel">
 <!ENTITY caption.label "Open Web Location">
 <!ENTITY openWhere.label "Open in:">

@@ -107,12 +107,6 @@ function open()
       case "1":
         window.opener.delayedOpenWindow(getBrowserURL(), "all,dialog=no", url);
         break;
-      case "2":
-        // editPage is in editorApplicationOverlay.js 
-        // 3rd param tells editPage to use "delayedOpenWindow"
-        if ("editPage" in window.opener)
-          window.opener.editPage(url, window.opener, true);
-        break;
       case "3":
         if (browser.getBrowser && browser.getBrowser().localName == "tabbrowser")
           browser.delayedOpenTab(url);

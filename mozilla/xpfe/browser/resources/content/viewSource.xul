@@ -80,9 +80,7 @@
   <keyset id="viewSourceKeys">
  <!-- File Menu -->
     <key id="key_newNavigator"/>
-    <key id="key_newBlankPage"/>
     <key id="key_savePage"       key="&savePageCmd.commandkey;" command="cmd_savePage" modifiers="accel"/>
-    <key id="key_editPage"       key="&editPageCmd.commandkey;" command="Browser:EditPage" modifiers="accel"/>
     <key id="printKb"            key="&printCmd.commandkey;" command="Browser:Print"  modifiers="accel"/>
     <key id="key_close"/>
 
@@ -118,7 +116,6 @@
         <menu id="menu_New">
           <menupopup id="menu_NewPopup">
             <menuitem id="menu_newNavigator" command="cmd_newNavigator"/>
-            <menuitem id="menu_newEditor"    command="cmd_newEditor"/>
           </menupopup>
         </menu>
         
@@ -128,8 +125,6 @@
         <menuitem label="&savePageCmd.label;" accesskey="&savePageCmd.accesskey;" key="key_savePage" command="cmd_savePage"/>
         <menuitem id="savepage" label="&saveFrameCmd.label;" accesskey="&saveFrameCmd.accesskey;" oncommand="ViewSourceSavePage();" hidden="true"/>
         <menuseparator/>
-        <menuitem label="&editPageCmd.label;" accesskey="&editPageCmd.accesskey;" key="key_editPage" oncommand="ViewSourceEditPage();"/>
-
        <menuseparator/>
         <menuitem label="&printCmd.label;" accesskey="&printCmd.accesskey;" key="printKb" command="Browser:Print"/>     
 <!--    <menuitem accesskey="&printPreviewCmd.accesskey;" observes="Browser:PrintPreview"/> -->
